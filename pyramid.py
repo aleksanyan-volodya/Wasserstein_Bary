@@ -17,8 +17,14 @@ def decompose(img):
     image couleur (h, w, 3) -> dict {bande: coefs (h_l, w_l, 3)}
     |L| = 4x4 + passe-haut + passe-bas = 18 bandes
     """
-    py = [pt.pyramids.SteerablePyramidFreq(img[:, :, c], height=HEIGHT, order=ORDER) for c in range(3)]
-    return {band: np.stack([p.pyr_coeffs[band] for p in py], axis = -1) for band in py[0].pyr_coeffs}
+    pyrs = []
+    for c in range(3):
+        pyrs.append(pt.pyramids.SteerablePyramidFreq(img[:, :, c], height=HEIGHT, order=ORDER))
+
+    bands = {}
+    for band in pyrs[0].pyr_coeffs:
+        bands[band] = np.stack([p.pyr_coeffs[band] for p in pyrs], axis=-1)
+    return bands
 
 def reconstruct(bands, shape):
     """
