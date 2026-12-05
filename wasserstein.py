@@ -113,14 +113,14 @@ def random_basis(d, rng):
     return Q.T
 
 
-def sliced_bary(Ys, rhos, X0, n_iter, rng):
+def sliced_bary(Ys, rhos, X0, n_iter, rng, track=True):
     """
     equation 8 par SGD (p.5)
     on part de X0, à chaque itération on tire
         Omega_k = base orthonormale random
         et on fait un pas
 
-    return X et Et(X) à chaque itération
+    return X et Et(X) à chaque itération (liste vide si track=False, c'est long à calculer)
     """
     X = X0.copy()
     energies = []
@@ -128,7 +128,8 @@ def sliced_bary(Ys, rhos, X0, n_iter, rng):
     for k in range(n_iter):
         thetas = random_basis(X.shape[1], rng)
         X = stokastik_step(X, Ys, rhos, thetas)
-        energies.append(E_sliced(X, Ys, rhos))
+        if track:
+            energies.append(E_sliced(X, Ys, rhos))
 
     return X, energies
 
@@ -141,6 +142,6 @@ def proj_exact(X, Y):
     return Y[sigma]
 
 
-def proj_sliced(X, Y, n_iter, rng):
+def proj_sliced(X, Y, n_iter, rng, track=True):
     """equation 12 : SGD avec J = 1 et X0 = X (p.7)"""
-    return sliced_bary([Y], [1], X, n_iter, rng)
+    return sliced_bary([Y], [1], X, n_iter, rng, track)
