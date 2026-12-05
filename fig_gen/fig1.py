@@ -1,19 +1,21 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from shapes import points_from_mask, image_mask, ring_mask
+from utils import SEED, points_from_mask, image_mask
 from wasserstein import W2, sliced_bary
 
-rng = np.random.default_rng(0)
-N = 600  # Fig 1
-n_iter = 300  # pas donné dans le papier
+rng = np.random.default_rng(SEED)
+N = 600
+n_iter = 300
 
-Y1 = points_from_mask(ring_mask(), N, rng)
-Y2 = points_from_mask(image_mask("data/duck.png"), N, rng)
-ts = [0.2, 0.4, 0.6, 0.8]  # poids du canard (Y2)
 
-colors = np.arctan2(Y1[:, 1] - 0.5, Y1[:, 0] - 0.5)
+Y1 = points_from_mask(image_mask("circle"), N, rng) # cercle
+Y2 = points_from_mask(image_mask("duck"), N, rng) # canard
+ts = [0.2, 0.4, 0.6, 0.8]  # les poids de passage
 
-# assignment exact cercle into canard (eq 3)
+center = Y1.mean(axis=0)  # couleur = angle autour du centre du cercle
+colors = np.arctan2(Y1[:, 1] - center[1], Y1[:, 0] - center[0])
+
+# eq 3
 _, sigma = W2(Y1, Y2)
 
 
@@ -31,10 +33,10 @@ for row in range(2):
     draw(axes[row, 5], Y2, "k")
 
 for col, t in enumerate(ts, start=1):
-    # haut : barycentre sliced (eq 8), init = cercle (p.5)
+    # barycenter sliced (eq 8)
     Xs, E = sliced_bary([Y1, Y2], [1 - t, t], Y1, n_iter, rng)
     draw(axes[0, col], Xs, colors)
-    # bas : avec barycentre exact
+    # avec barycentre exact
     Xe = (1 - t) * Y1 + t * Y2[sigma]
     draw(axes[1, col], Xe, colors)
     print("t =", t, " Et :", E[0], "->", E[-1])

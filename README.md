@@ -1,6 +1,7 @@
 Implémentation de "Wasserstein Barycenter and its Application to Texture Mixing" (Rabin, Peyré, Delon, Bernot, SSVM 2011) : https://hal.science/hal-00476064
 
-Tests : `uv run python test_wasserstein.py` et `uv run python test_pyramid.py`
+- tests : `uv run python -m tests.test_wasserstein` et `uv run python -m tests.test_pyramid`
+- figures : `uv run python -m fig_gen.fig1` (pareil pour `fig2`, `fig3`, `color_transfer`), résultats dans `figures/`
 
 ## Crédits
 - pyramide steerable (Section 4.1 du papier): nous utilisons la référence donnée par le papier, [33] Simoncelli, Freeman, Adelson, Heeger, "Shiftable multiscale transforms", IEEE Trans. Info. Theory 38 (1992), via le code de leur labo : pyrtools (https://github.com/LabForComputationalVision/pyrtools), licence MIT. On l'applique à chaque chanel rgb
