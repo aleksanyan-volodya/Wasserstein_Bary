@@ -129,5 +129,18 @@ def sliced_bary(Ys, rhos, X0, n_iter, rng):
         thetas = random_basis(X.shape[1], rng)
         X = stokastik_step(X, Ys, rhos, thetas)
         energies.append(E_sliced(X, Ys, rhos))
-    
+
     return X, energies
+
+def proj_exact(X, Y):
+    """
+    equation 11 : Proj_[Y](X)_i = Y_sigma*(i)
+    (le papier écrit X_sigma*(i), mais c'est pas dans [Y]...)
+    """
+    _, sigma = W2(X, Y)
+    return Y[sigma]
+
+
+def proj_sliced(X, Y, n_iter, rng):
+    """equation 12 : SGD avec J = 1 et X0 = X (p.7)"""
+    return sliced_bary([Y], [1], X, n_iter, rng)

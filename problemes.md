@@ -29,3 +29,9 @@ bouge de ~0.5% autour du niveau du vrai barycentre
 
 - [] tracer Et à chaque it
 - [] comparer avec eta décroissant
+
+# P3 : eq 11, typo X au lieu de Y
+Proj_[Y](X) = argmin_{Z dans [Y]} sum ||X_i - Z_i||², Z = Y_tau -> min_tau sum ||X_i - Y_tau(i)||² = eq 2 -> tau = sigma*
+donc Proj_[Y](X)_i = Y_sigma*(i). X_sigma*(i) est dans [X], pas dans [Y]
+ex 1D: X = {0, 10}, Y = {1, 11}, sigma* = id -> X_sigma* = {0, 10} pas dans [Y]
+leur fig 3 montre un canard (= points de Y) donc ils ont bien calculé Y_sigma*(i). C'est ujste une typo d'écriture donc trkl
