@@ -68,11 +68,15 @@ je vais essayer de ne pas regarder d'autres implementations pour l'instant.
     - on retrouve les mêmes couleurs aux mêmes endroits que eux (magenta en haut, rouge à gauche...)
 
 ## Fig 2
-- [] 2 triangles: (cercle en haut, + en bas à gauche, carré en bas à droite) et (Z, Y, X)
-- [] milieux des côtés: poids (1/2,1/2,0), (1/2,0,1/2), (0,1/2,1/2). centre: (1/3,1/3,1/3)
-- [] que du sliced ici
-- [] les lettres: les dessiner et prendre les pixels noirs comme points
-    - N pas donné
+- [x] 2 triangles: (cercle en haut, + en bas à gauche, carré en bas à droite) et (Z, Y, X)
+    - fig2.py -> figures/fig2.png. très proche de la leur (losange magenta, rond cyan, + jaune...)
+- [x] milieux des côtés: poids (1/2,1/2,0), (1/2,0,1/2), (0,1/2,1/2). centre: (1/3,1/3,1/3)
+    - init = la forme qui a le plus de poids (pas dit dans le papier)
+- [x] que du sliced ici
+- [x] les lettres: les dessiner et prendre les pixels noirs comme points
+    - formes en png dans data/ (image_mask dans shapes.py), plus simple pour en rajouter
+    - la taille relative des formes compte: avec un petit carré et un grand + fin, le jaune ressemble à un + comme chez eux. avec mes png (gros carré) c'est un rond
+    - N pas donné, j'ai pris 1000. 200 it
 
 # 3 Projection sur une distribution (Section 3.3)
 - [] eq 11: projection exacte Proj_[Y](X)_i = X_sigma*(i), avec l'assignment exact de la partie 1

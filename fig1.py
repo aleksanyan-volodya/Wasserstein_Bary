@@ -1,6 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from shapes import points_from_mask, duck_mask, ring_mask
+from shapes import points_from_mask, image_mask, ring_mask
 from wasserstein import W2, sliced_bary
 
 rng = np.random.default_rng(0)
@@ -8,7 +8,7 @@ N = 600  # Fig 1
 n_iter = 300  # pas donné dans le papier
 
 Y1 = points_from_mask(ring_mask(), N, rng)
-Y2 = points_from_mask(duck_mask(), N, rng)
+Y2 = points_from_mask(image_mask("data/duck.png"), N, rng)
 ts = [0.2, 0.4, 0.6, 0.8]  # poids du canard (Y2)
 
 colors = np.arctan2(Y1[:, 1] - 0.5, Y1[:, 0] - 0.5)
