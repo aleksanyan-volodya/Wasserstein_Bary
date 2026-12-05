@@ -55,13 +55,17 @@ je vais essayer de ne pas regarder d'autres implementations pour l'instant.
 - [] vérifier que le résultat dépend de X_0 (p.6): init = Y_1, Y_2, bruit
 
 ## Fig 1
-- [] cercle <-> canard, N = 600 points dans R², 6 valeurs de rho entre 0 et 1
-    - il me faut une silhouette de canard (png noir sur blanc) dans data/
-- [] en haut: barycentre sliced Bar_t(rho, Y1, 1-rho, Y2)
-- [] en bas: barycentre exact
+- [x] cercle <-> canard, N = 600 points dans R², 6 valeurs de rho entre 0 et 1
+    - canard dans data/duck.png (wikimedia, CC BY-SA 4.0, crédité dans le README). cercle généré direct
+    - shapes.py: image -> masque -> N points au hasard dans [0,1]²
+    - fig1.py -> figures/fig1.png. ressemble bien à leur fig 1 !
+- [x] en haut: barycentre sliced Bar_t(rho, Y1, 1-rho, Y2)
+    - init = cercle, 300 it (Et ne bouge plus après ~100 it)
+- [x] en bas: barycentre exact
     - ils disent pas comment ils le calculent. pour 2 mesures: assignment exact (eq 3) puis rho*Y1 + (1-rho)*Y2_sigma
     - c'est quoi rho = 0, le cercle ou le canard ?? pas clair
-- [] les couleurs = correspondances entre points. pas expliqué, je vais colorier selon la position de départ
+- [x] les couleurs = correspondances entre points. pas expliqué, je colorie selon l'angle sur le cercle de départ
+    - on retrouve les mêmes couleurs aux mêmes endroits que eux (magenta en haut, rouge à gauche...)
 
 ## Fig 2
 - [] 2 triangles: (cercle en haut, + en bas à gauche, carré en bas à droite) et (Z, Y, X)
