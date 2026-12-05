@@ -1,5 +1,5 @@
 import numpy as np
-from wasserstein import W2, W2_1d, SW2, bary_1d, stokastik_step, sliced_bary
+from wasserstein import W2, W2_1d, SW2, bary_1d, stokastik_step, sliced_bary, proj_exact, proj_sliced
 
 rng = np.random.default_rng(0)
 N = 200
@@ -77,3 +77,16 @@ Xb, Eb = sliced_bary([Y1, Y2], [0.5, 0.5], Y1, n_iter=300, rng=rng)
 print("J=2  Et :", Eb[0], "->", Eb[-1])
 for k in [0, 1, 2, 5, 10, 50, 100, 299]:
     print("   it", k, " Et =", Eb[k])
+
+
+
+# eq 11
+P = proj_exact(X, X[rng.permutation(N)])
+assert np.allclose(P, X)
+
+# eq 11 vs eq 12 : la projection sliced doit être dans [Y] (W² = 0)
+Ps, Es = proj_sliced(X0, Y1, 1000, rng)
+Pe = proj_exact(X0, Y1)
+assert np.isclose(W2(Ps, Y1)[0], 0)
+print("proj : moyenne ||sliced - exact|| =", np.linalg.norm(Ps - Pe, axis=1).mean(),
+      " moyenne ||X0 - exact|| =", np.linalg.norm(X0 - Pe, axis=1).mean())

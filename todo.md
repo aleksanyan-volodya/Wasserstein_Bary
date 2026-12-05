@@ -43,7 +43,7 @@ je vais essayer de ne pas regarder d'autres implementations pour l'instant.
     - pas de valeur pour |omega_k| donc j'ai choisit la base orthonormale random (random_basis dans sliced_bary)
     - J = 2 en 2D: Et(sliced) ~ Et(vrai barycentre) à +-0.5% dès 100 iter
     - ni the nombre d'iterations ni le stopping rule. Ploter les Et(X) par iteration pour en choisir
-- [x] typos vus: eq 9 sans rho_j ni le carré, formule du gradient (p.6) mélange un theta et la somme sur theta
+- [x] typos vus: eq 9 sans rho_j ni le carré, formule du gradient (p.6) mélange un theta et la somme sur theta, eq 11 X au lieu de Y
 - [x] Section 3.1 cas 1D: barycentre = moyenne pondérée des Y_j triés (rang par rang). c'est la brique de base du SGD
     - bary_1d, ça renvoie le barycentre trié
     - testé: le barycentre est bien sur la "ligne droite" entre Y1 et Y2, et c'est bien un min de l'eq 7
@@ -68,23 +68,21 @@ je vais essayer de ne pas regarder d'autres implementations pour l'instant.
     - on retrouve les mêmes couleurs aux mêmes endroits que eux (magenta en haut, rouge à gauche...)
 
 ## Fig 2
-- [x] 2 triangles: (cercle en haut, + en bas à gauche, carré en bas à droite) et (Z, Y, X)
-    - fig2.py -> figures/fig2.png. très proche de la leur (losange magenta, rond cyan, + jaune...)
+- [x] 2 triangles: (cercle en haut "+" en bas à gauche, carré en bas à droite) et (Z, Y, X)
 - [x] milieux des côtés: poids (1/2,1/2,0), (1/2,0,1/2), (0,1/2,1/2). centre: (1/3,1/3,1/3)
-    - init = la forme qui a le plus de poids (pas dit dans le papier)
-- [x] que du sliced ici
 - [x] les lettres: les dessiner et prendre les pixels noirs comme points
     - formes en png dans data/ (image_mask dans shapes.py), plus simple pour en rajouter
-    - la taille relative des formes compte: avec un petit carré et un grand + fin, le jaune ressemble à un + comme chez eux. avec mes png (gros carré) c'est un rond
     - N pas donné, j'ai pris 1000. 200 it
 
 # 3 Projection sur une distribution (Section 3.3)
-- [] eq 11: projection exacte Proj_[Y](X)_i = X_sigma*(i), avec l'assignment exact de la partie 1
-- [] eq 12: projection sliced = algo de la partie 2 avec J = 1 et X_0 = X
-- [] Fig 3: cercle -> canard, 3 images: départ / sliced / exact
-- [] ils disent "très proche de l'exact" (p.8): mettre un chiffre dessus
+- [x] eq 11: projection exacte Proj_[Y](X)_i = X_sigma*(i), avec l'assignment exact de la partie 1
+    - typo: c'est Y_sigma*(i), X_sigma*(i) n'est pas dans [Y]
+- [x] eq 12: projection sliced = algo de la partie 2 avec J = 1 et X_0 = X
+- [x] Fig 3: cercle -> canard, 3 images: départ / sliced / exact
+- [x] ils disent "très proche de l'exact" (p.8): mettre un chiffre dessus
 - [] minima locaux avec Et > 0 "rarely the case" (p.7): compter sur plusieurs runs
-- [] petit bonus: color transfer [3], projeter les couleurs d'une image sur celles d'une autre. c'est ce qu'on fera en partie 5 donc bon test
+    - pour l'instant 0 sur 9 runs (5 gaussiennes + 4 cercle -> canard), mais il faut assez d'it
+- [] petit bonus: color transfer [3], projeter les couleurs d'une image sur celles d'une autre. c'est ce qu'on fera en partie 5 donc bon test :)
 
 # 4 Pyramide steerable (Section 4.1)
 - [] steerable wavelet tight frame [33]: 4 échelles x 4 orientations + passe-bas + passe-haut = 18 bandes
