@@ -133,7 +133,7 @@ def sliced_bary(Ys, rhos, X0, n_iter, rng, track=True):
 
     return X, energies
 
-def proj_exact(X, Y):
+def proj(X, Y):
     """
     equation 11 : Proj_[Y](X)_i = Y_sigma*(i)
     (le papier écrit X_sigma*(i), mais c'est pas dans [Y]...)

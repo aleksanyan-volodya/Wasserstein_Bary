@@ -2,8 +2,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import PillowWriter
 from wasserstein import proj_sliced, stokastik_step, random_basis
+from utils import SEED, load_image
 
-rng = np.random.default_rng(0)
+rng = np.random.default_rng(SEED)
 n_iter = 100
 
 
@@ -27,9 +28,8 @@ def show(rows, path):
     plt.savefig(path, dpi=150)
 
 
-load = lambda name: plt.imread(f"data/{name}.png")[:, :, :3]
-mountains, forest = load("algeria_mountains"), load("armenia_forest")
-alg, arm = load("flag_algeria"), load("flag_armenia")
+mountains, forest = load_image("algeria_mountains"), load_image("armenia_forest")
+alg, arm = load_image("flag_algeria"), load_image("flag_armenia")
 
 show([(mountains, forest, color_transfer(mountains, forest)),
       (forest, mountains, color_transfer(forest, mountains))], "figures/color_transfer_paysages.png")

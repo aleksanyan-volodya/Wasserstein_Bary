@@ -22,7 +22,7 @@ je vais essayer de ne pas regarder d'autres implementations pour l'instant.
     - W2_1d, juste des argsort
 - [x] tester que sur 1D trier = calcul exact
     - ok, même W² et même sigma. et W(X, X permuté) = 0 aussi
-    - tests dans test_wasserstein.py, on lance avec uv run python test_wasserstein.py
+    - tests dans tests/test_wasserstein.py, on lance avec uv run python -m tests.test_wasserstein
 
 # 2 Sliced W. 
 - [x] eq 6, integral sur theta sur la spere unité de W(x_theta, y_theta)² estimé par les directions random (=W tilde au carré que j'appelle Wt²)
@@ -56,9 +56,9 @@ je vais essayer de ne pas regarder d'autres implementations pour l'instant.
 
 ## Fig 1
 - [x] cercle <-> canard, N = 600 points dans R², 6 valeurs de rho entre 0 et 1
-    - canard dans data/duck.png (wikimedia, CC BY-SA 4.0, crédité dans le README). cercle généré direct
-    - shapes.py: image -> masque -> N points au hasard dans [0,1]²
-    - fig1.py -> figures/fig1.png. ressemble bien à leur fig 1 !
+    - canard dans data/duck.png (wikimedia, CC BY-SA 4.0, crédité dans le README). cercle = data/circle.png aussi
+    - utils.py: image -> masque -> N points au hasard dans [0,1]²
+    - fig_gen/fig1.py -> figures/fig1.png. ressemble bien à leur fig 1 !
 - [x] en haut: barycentre sliced Bar_t(rho, Y1, 1-rho, Y2)
     - init = cercle, 300 it (Et ne bouge plus après ~100 it)
 - [x] en bas: barycentre exact
@@ -71,7 +71,7 @@ je vais essayer de ne pas regarder d'autres implementations pour l'instant.
 - [x] 2 triangles: (cercle en haut "+" en bas à gauche, carré en bas à droite) et (Z, Y, X)
 - [x] milieux des côtés: poids (1/2,1/2,0), (1/2,0,1/2), (0,1/2,1/2). centre: (1/3,1/3,1/3)
 - [x] les lettres: les dessiner et prendre les pixels noirs comme points
-    - formes en png dans data/ (image_mask dans shapes.py), plus simple pour en rajouter
+    - formes en png dans data/ (image_mask dans utils.py), plus simple pour en rajouter
     - N pas donné, j'ai pris 1000. 200 it
 
 # 3 Projection sur une distribution (Section 3.3)
@@ -83,7 +83,7 @@ je vais essayer de ne pas regarder d'autres implementations pour l'instant.
 - [] minima locaux avec Et > 0 "rarely the case" (p.7): compter sur plusieurs runs
     - pour l'instant 0 sur 9 runs (5 gaussiennes + 4 cercle -> canard), mais il faut assez d'it
 - [x] petit bonus: color transfer [3], projeter les couleurs d'une image sur celles d'une autre. c'est ce qu'on fera en partie 5 donc bon test
-    - color_transfer.py -> figures/color_transfer_paysages.png, _drapeaux.png, _bruit.png et color_transfer.gif. ça marche
+    - fig_gen/color_transfer.py -> figures/color_transfer_paysages.png, _drapeaux.png, _bruit.png et color_transfer.gif. ça marche
     - 100 it: Et/Et0 ~ 5e-5 (paysages), pas encore 0. 5 min, surtout le calcul de Et à chaque it :)
 
 # 4 Pyramide steerable (Section 4.1)
@@ -92,7 +92,7 @@ je vais essayer de ne pas regarder d'autres implementations pour l'instant.
     - pyrtools (labo de Simoncelli = [33]), marche avec python 3.13. je sais pas la coder moi-même
 - [x] sur chaque canal RGB -> chaque coef est dans R³ -> chaque bande = un nuage de points dans R³ (p.9)
 - [x] tester décomposer puis recomposer = image de départ (tight frame)
-    - test_pyramid.py: erreur ~7e-6. mais côtés multiples de 16 sinon erreur ~1e-2 -> textures en 128x128 ou 256x256
+    - tests/test_pyramid.py: erreur ~7e-6. mais côtés multiples de 16 sinon erreur ~1e-2 -> textures en 128x128 ou 256x256
 - [] attention les bandes n'ont pas la même taille donc N change selon la bande (mais pareil entre textures si même taille d'image)
 
 # 5 Mixing ordre 1 (Section 4.2)

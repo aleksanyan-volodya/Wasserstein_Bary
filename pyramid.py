@@ -6,7 +6,6 @@ j'utilise la référence de base : "pyrtools", licence MIT.
     code : https://github.com/LabForComputationalVision/pyrtools
     [33] Simoncelli, Freeman, Adelson, Heeger. Shiftable multiscale transforms.
          IEEE Trans. Info. Theory 38 (1992) 587-607
-Ce fichier ne fait que l'appliquer à chaque canal RGB.
 """
 import numpy as np
 import pyrtools as pt
