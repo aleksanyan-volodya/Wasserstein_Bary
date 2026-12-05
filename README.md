@@ -1,8 +1,9 @@
 Implémentation de "Wasserstein Barycenter and its Application to Texture Mixing" (Rabin, Peyré, Delon, Bernot, SSVM 2011) : https://hal.science/hal-00476064
 
-Tests : `uv run python test_wasserstein.py`
+Tests : `uv run python test_wasserstein.py` et `uv run python test_pyramid.py`
 
 ## Crédits
+- pyramide steerable (Section 4.1 du papier): nous utilisons la référence donnée par le papier, [33] Simoncelli, Freeman, Adelson, Heeger, "Shiftable multiscale transforms", IEEE Trans. Info. Theory 38 (1992), via le code de leur labo : pyrtools (https://github.com/LabForComputationalVision/pyrtools), licence MIT. On l'applique à chaque chanel rgb
 - `data/duck.png` : "Duck vector" par Thekenoshin, 2016, https://commons.wikimedia.org/wiki/File:Duck_vector.png, licence CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Fichier renommé, pas modifié.
 - les autres silouhettes de `data/` (cercle, +, carré, X, Y, Z) : dessinées par nous avec Excalidraw.
 - `data/algeria_mountains.png` (Garet el Djenoun, Teffedest, Algeria) : Linus Wolf, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), via Wikimedia Commons.

@@ -87,12 +87,12 @@ je vais essayer de ne pas regarder d'autres implementations pour l'instant.
     - 100 it: Et/Et0 ~ 5e-5 (paysages), pas encore 0. 5 min, surtout le calcul de Et à chaque it :)
 
 # 4 Pyramide steerable (Section 4.1)
-- [] steerable wavelet tight frame [33]: 4 échelles x 4 orientations + passe-bas + passe-haut = 18 bandes
-- [] lib (pyrtools / plenoptic) ou la coder moi-même (filtres dans Fourier)
-    - pyrtools risque de galérer avec python 3.13
-- [] sur chaque canal RGB -> chaque coef est dans R³ -> chaque bande = un nuage de points dans R³ (p.9)
-- [] tester décomposer puis recomposer = image de départ (tight frame)
-    - pas dit: filtres, réel ou complexe, sous-échantillonnage, bords
+- [x] steerable wavelet tight frame [33]: 4 échelles x 4 orientations + passe-bas + passe-haut = 18 bandes
+- [x] lib (pyrtools / plenoptic) ou la coder moi-même (filtres dans Fourier)
+    - pyrtools (labo de Simoncelli = [33]), marche avec python 3.13. je sais pas la coder moi-même
+- [x] sur chaque canal RGB -> chaque coef est dans R³ -> chaque bande = un nuage de points dans R³ (p.9)
+- [x] tester décomposer puis recomposer = image de départ (tight frame)
+    - test_pyramid.py: erreur ~7e-6. mais côtés multiples de 16 sinon erreur ~1e-2 -> textures en 128x128 ou 256x256
 - [] attention les bandes n'ont pas la même taille donc N change selon la bande (mais pareil entre textures si même taille d'image)
 
 # 5 Mixing ordre 1 (Section 4.2)
