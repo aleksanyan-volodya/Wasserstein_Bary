@@ -82,7 +82,9 @@ je vais essayer de ne pas regarder d'autres implementations pour l'instant.
 - [x] ils disent "très proche de l'exact" (p.8): mettre un chiffre dessus
 - [] minima locaux avec Et > 0 "rarely the case" (p.7): compter sur plusieurs runs
     - pour l'instant 0 sur 9 runs (5 gaussiennes + 4 cercle -> canard), mais il faut assez d'it
-- [] petit bonus: color transfer [3], projeter les couleurs d'une image sur celles d'une autre. c'est ce qu'on fera en partie 5 donc bon test :)
+- [x] petit bonus: color transfer [3], projeter les couleurs d'une image sur celles d'une autre. c'est ce qu'on fera en partie 5 donc bon test
+    - color_transfer.py -> figures/color_transfer_paysages.png, _drapeaux.png, _bruit.png et color_transfer.gif. ça marche
+    - 100 it: Et/Et0 ~ 5e-5 (paysages), pas encore 0. 5 min, surtout le calcul de Et à chaque it :)
 
 # 4 Pyramide steerable (Section 4.1)
 - [] steerable wavelet tight frame [33]: 4 échelles x 4 orientations + passe-bas + passe-haut = 18 bandes

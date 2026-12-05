@@ -35,3 +35,12 @@ Proj_[Y](X) = argmin_{Z dans [Y]} sum ||X_i - Z_i||², Z = Y_tau -> min_tau sum 
 donc Proj_[Y](X)_i = Y_sigma*(i). X_sigma*(i) est dans [X], pas dans [Y]
 ex 1D: X = {0, 10}, Y = {1, 11}, sigma* = id -> X_sigma* = {0, 10} pas dans [Y]
 leur fig 3 montre un canard (= points de Y) donc ils ont bien calculé Y_sigma*(i). C'est ujste une typo d'écriture donc trkl
+
+# P4 : color transfer drapeau -> drapeau
+Algérie (46.8% blanc, 44.5% vert, 7.2% rouge) -> Arménie (3 x 33.3%)
+pixels de même couleur = même projection pour tout theta -> l'ordre du tri choisit lesquels changent
+    pixels dans l'ordre -> bandes horizontales. pixels mélangés -> bruit
+dans color_transfer.py (autre état du rng) le vert devient rouge+orange au lieu de bleu+rouge: encore un autre résultat
+- [] pourquoi certains runs tombent sur l'optimum et d'autres non ?
+- [] est-ce que ça arrive aussi avec des vraies photos (beaucoup de couleurs différentes) ?
+Note perosnel: c'est trop stylé de mélanger les couleurs d'une image et demander de transferer :P
