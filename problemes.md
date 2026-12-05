@@ -1,0 +1,31 @@
+Problèmes rencontrés
+
+# P1 : SGD bloque avec |omega_k| = 2 ou 3 directions random, en d = 2
+setup: d = 2, N = 200, J = 1, eta = 1, Y1 = gaussienne+2, X0 = uniforme [0,1]², 1000 it, seeds 0 1 2
+Et final / Et initial:
+    |omega_k| = 1, 5, 10, 50, base ortho -> ~1e-32
+    |omega_k| = 2 -> ~1e-3
+    |omega_k| = 3 -> ~5e-4
+avec |omega_k| = 2: Et pas monotone
+eta = 1/k^alpha (p.6), |omega_k| = 2, Et/Et0 à 5000 it:
+    alpha = 0 (eta = 1) -> ~1e-3, sauf seed 1 -> 4e-32
+    alpha = 0.6 -> ~2e-4, alpha = 0.8 -> ~4e-4, alpha = 1 -> ~9e-4
+    baisse régulière mais lente
+pas de contradiction avec le papier pcq on ne connait pas leur |omega_k| :(
+    Ca correspond aussi un peu à ce qu'ils ont dit comme quoi bcp de choses depénd de l'init
+
+- [] tracer Et à chaque it: stagne ou oscille ?
+- [] mesurer à chaque pas angle entre directions, cond(H), variation de Et
+- [] partir de X = Y permuté + petit bruit
+- [] d = 3, 5 avec |omega_k| = 1 ... 2d
+- [] influence de N
+# P2 : J = 2, eta = 1, base ortho: Et ne se stabilise pas complètement
+setup: d = 2, N = 200, Y1 = gaussienne+2, Y2 = uniforme [0,3]², rho = 0.5, init Y1, seeds 0 1 2
+Et it 100 / 300 / 1000 vs Et du vrai barycentre (assignment exact):
+    seed 0: 13.99 14.04 14.06  vs 14.01
+    seed 1: 9.25 9.28 9.27     vs 9.27
+    seed 2: 14.02 14.02 14.01  vs 14.02
+bouge de ~0.5% autour du niveau du vrai barycentre
+
+- [] tracer Et à chaque it
+- [] comparer avec eta décroissant
