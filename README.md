@@ -1,14 +1,33 @@
-Implémentation de "Wasserstein Barycenter and its Application to Texture Mixing" (Rabin, Peyré, Delon, Bernot, SSVM 2011) : https://hal.science/hal-00476064
+This repository is an implementation of the ideas proposed by "Wasserstein Barycenter and its Application to Texture Mixing" (Rabin, Peyré, Delon, Bernot, SSVM 2011).  
+Link to the paper: https://hal.science/hal-00476064  
+In this README file we will talk briefly about what their paper is about, for more details checkout the report, this file is more to understand the code's structure and what are we implementing.
 
+## After clonning the repo, this is what you should do:
+- inintialise the environement: go to the root then `uv sync; `
 - tests : `uv run python -m tests.test_wasserstein` et `uv run python -m tests.test_pyramid`
-- figures : `uv run python -m fig_gen.fig1` (pareil pour `fig2`, `fig3`, `color_transfer`), résultats dans `figures/`
+- figures : `uv run python -m fig_gen.fig1` (same for `fig2`, `fig3`, `color_transfer`), result to be found in `figures/`
 
-## Crédits
-- pyramide steerable (Section 4.1 du papier): nous utilisons la référence donnée par le papier, [33] Simoncelli, Freeman, Adelson, Heeger, "Shiftable multiscale transforms", IEEE Trans. Info. Theory 38 (1992), via le code de leur labo : pyrtools (https://github.com/LabForComputationalVision/pyrtools), licence MIT. On l'applique à chaque chanel rgb
+## Some contexte
+The paper we are studying doesn't provide any implementation or direct to ay github repository, in the paper, the discuss about texture synthesis. They first showed the different methods to do the latter, their method enters particularly in the **statistical texture synthesis branch**. 
+They present in their paper three usecases of their idea in texture synthesis, and we tried to implement each one of them:
+  - Multiscale Oriented Decompositions (ref section 4.1 of the paper)  
+  **Remark:**
+      In this method, the authos use somehting called pyramide steerable filters which were referenced to a previous work `[33] Simoncelli, Freeman, Adelson, Heeger, "Shiftabl multiscale transforms", IEEE Trans. Info. Theory 38 (1992), via le code de leur labo :  pyrtools (https://github.com/LabForComputationalVision/pyrtools), licence MIT`. For these fulters we didn't reimplement them we used the code provided at the previously stated paper directly.
+  - First Order Statistical Mixing (ref section 4.2 of the paper)
+  - Higher Order Statistical Mixing (ref section 4.3 of the paper)
+
+# The code structuring
+    - 
+    - 
+    - 
+    - 
+
+<!-- ## Crédits
+
 - `data/duck.png` : "Duck vector" par Thekenoshin, 2016, https://commons.wikimedia.org/wiki/File:Duck_vector.png, licence CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Fichier renommé, pas modifié.
 - les autres silouhettes de `data/` (cercle, +, carré, X, Y, Z) : dessinées par nous avec Excalidraw.
 - `data/algeria_mountains.png` (Garet el Djenoun, Teffedest, Algeria) : Linus Wolf, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), via Wikimedia Commons.
 - `data/armenia_forest.png` (Geghard landscape, Armenia) : © Vyacheslav Argenberg, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), via Wikimedia Commons.
 - `data/flag_algeria.png` : Original: National Liberation Front of Algeria, Vector: SKopp, domaine public, via Wikimedia Commons.
 - `data/flag_armenia.png` : Original: Stepan Malkhasyants, Vector: SKopp, domaine public, via Wikimedia Commons.
-- ces 4 images : miniatures 330 px de Wikimedia, renommées et recadrées au centre en 330x165.
+- ces 4 images : miniatures 330 px de Wikimedia, renommées et recadrées au centre en 330x165. -->
