@@ -12,7 +12,7 @@ The paper we are studying doesn't provide any implementation or direct to ay git
 They present in their paper three usecases of their idea in texture synthesis, and we tried to implement each one of them:
   - Multiscale Oriented Decompositions (ref section 4.1 of the paper)  
   **Remark:**
-      In this method, the authos use somehting called pyramide steerable filters which were referenced to a previous work `[33] Simoncelli, Freeman, Adelson, Heeger, "Shiftabl multiscale transforms", IEEE Trans. Info. Theory 38 (1992), via le code de leur labo :  pyrtools (https://github.com/LabForComputationalVision/pyrtools), licence MIT`. For these fulters we didn't reimplement them we used the code provided at the previously stated paper directly.
+      For this part, we need to build pyramide steerable filters which were referenced to a previous work `[33] Simoncelli, Freeman, Adelson, Heeger, "Shiftabl multiscale transforms", IEEE Trans. Info. Theory 38 (1992), via le code de leur labo :  pyrtools (https://github.com/LabForComputationalVision/pyrtools), licence MIT`. The code is available to the public for this paper, therefore, we used that directly without having the need to reimplement it.
   - First Order Statistical Mixing (ref section 4.2 of the paper)
   - Higher Order Statistical Mixing (ref section 4.3 of the paper)
 
