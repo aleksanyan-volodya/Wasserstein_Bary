@@ -1,3 +1,47 @@
+"""
+This file serves to implmenet all the mathematical functions that we will need to implement  
+4.1, 4.2 and 4.3 from the paper.
+The catalogue of the functions is: 
+    def W2(X, Y)
+        Equations 2 and 3 of the paper
+        Wasserstein distance for any input dimension, n! complexity!
+    def W2_1d(x, y)
+        Equations 4 and 5 of the paper
+        Sliced version of Wasserstein distance
+    
+    def bary_1d(Ys, rhos)
+        The barycenter when the distirbutions live in 1D, the prior has a closed form
+        For the proof and further details check the report
+
+    def random_direction(d, rng)
+        Equation 6 of the paper
+        Generate a vectore theta of dimension d from the unit sphere uniformly
+
+    def SW2(X, Y, n_dirs, rng)
+            Samples theta vectors and computes the 1D Wassertein distances and sums them for
+            the batch gradient descent step.
+
+    def stokastik_step(X, Ys, rhos, thetas, eta=1)
+    def E_sliced(X, Ys, rhos, n_dirs=100)
+        Compute the energy between the texture X and th eprovided textures Ys' using the 
+        sliced optimal transport
+
+    def random_orthonormal_base(d, rng)
+    def sliced_bary(Ys, rhos, X0, n_iter, rng, track=True)
+        Section 3.2
+        minimize the quantity E_sliced using SGD
+
+    def proj(X, Y)
+        Equation 11 of the paper (Proj_[Y](X)_i = Y_sigma*(i))
+        Orthogonal projector of a distibution X to the set of distributions [Y]
+        
+    def proj_sliced(X, Y, n_iter, rng, track=True)
+        Equation 12 of the paper 
+        SGD with J = 1 et X0 = X (p.7)
+        The projector is not orthogonal as we use sliced OT, what makes the objective non convexe
+"""
+
+
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 
@@ -70,6 +114,8 @@ def SW2(X, Y, n_dirs, rng):
         w, _ = W2_1d(X @ theta, Y @ theta)
         total += w
 
+    # Observation: in the paper they don't devide by n_dirs, but for 
+    # computational stability reasons we devide by this quantity to not get overfloats 
     return total/n_dirs
 
 
@@ -107,8 +153,9 @@ def E_sliced(X, Ys, rhos, n_dirs=100):
     return Et
 
 
-def random_basis(d, rng):
+def random_orthonormal_base(d, rng):
     """base orthonormale random de R^d, une direction par ligne"""
+    
     Q, _ = np.linalg.qr(rng.normal(size=(d, d)))
     return Q.T
 
@@ -122,11 +169,12 @@ def sliced_bary(Ys, rhos, X0, n_iter, rng, track=True):
 
     return X et Et(X) à chaque itération (liste vide si track=False, c'est long à calculer)
     """
+    
     X = X0.copy()
     energies = []
 
     for k in range(n_iter):
-        thetas = random_basis(X.shape[1], rng)
+        thetas = random_orthonormal_base(X.shape[1], rng)
         X = stokastik_step(X, Ys, rhos, thetas)
         if track:
             energies.append(E_sliced(X, Ys, rhos))
