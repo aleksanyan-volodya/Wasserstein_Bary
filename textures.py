@@ -72,7 +72,7 @@ def modele_blocks(imgs, rhos, n_iter, rng):
     return Y_blocks
 
 
-def synthese(Y_bands, Y_pixels, shape, n_iter, n_proj, rng, Y_blocks=None):
+def synthese(Y_bands, Y_pixels, shape, n_iter, n_proj, rng, Y_blocks=None, couleurs=True):
     """
     Y_blocks : dict {bande: blocs (n_blocs, 48)}, si on le donne on fait aussi la 4.3
     Y_bands : dict {bande: coefs (h_l, w_l, 3)}, comme decompose()
@@ -101,7 +101,9 @@ def synthese(Y_bands, Y_pixels, shape, n_iter, n_proj, rng, Y_blocks=None):
 
         f = reconstruct(bands, shape)
 
-        pixels, _ = proj_sliced(f.reshape(-1, 3), Y_pixels, n_proj, rng, track=False)
-        f = pixels.reshape(shape)
+        # c'est la projection des couleurs, on peut ptt enlever pour voir si elle sert (avec couleurs=False)
+        if couleurs:
+            pixels, _ = proj_sliced(f.reshape(-1, 3), Y_pixels, n_proj, rng, track=False)
+            f = pixels.reshape(shape)
 
     return f
