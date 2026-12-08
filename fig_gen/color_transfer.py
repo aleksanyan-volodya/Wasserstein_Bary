@@ -1,12 +1,11 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
-from wasserstein import proj_sliced, stokastik_step, random_basis
+from wasserstein import proj_sliced, stokastik_step, random_orthonormal_base
 from utils import SEED, load_image
 
 rng = np.random.default_rng(SEED)
 n_iter = 100
-
 
 def color_transfer(A, B, shuffle=False):
     X, Y = A.reshape(-1, 3), B.reshape(-1, 3)
@@ -55,7 +54,7 @@ for k in range(51):
     # le gif à plusieurs iters differents pour les paysages
     if k in [0, 1, 2, 3, 4, 5, 7, 10, 15, 20, 30, 50]:
         frames.append((k, X.reshape(mountains.shape).clip(0, 1)))
-    X = stokastik_step(X, [Y], [1], random_basis(3, rng))
+    X = stokastik_step(X, [Y], [1], random_orthonormal_base(3, rng))
 
 def update(i):
     k, img = frames[i]
