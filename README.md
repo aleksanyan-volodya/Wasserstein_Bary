@@ -30,4 +30,5 @@ They present in their paper three usecases of their idea in texture synthesis, a
 - `data/armenia_forest.png` (Geghard landscape, Armenia) : © Vyacheslav Argenberg, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), via Wikimedia Commons.
 - `data/flag_algeria.png` : Original: National Liberation Front of Algeria, Vector: SKopp, domaine public, via Wikimedia Commons.
 - `data/flag_armenia.png` : Original: Stepan Malkhasyants, Vector: SKopp, domaine public, via Wikimedia Commons.
-- ces 4 images : miniatures 330 px de Wikimedia, renommées et recadrées au centre en 330x165. -->
+- ces 4 images : miniatures 330 px de Wikimedia, renommées et recadrées au centre en 330x165.
+- `data/textures/` : textures de ambientCG.com (CC0), coupées en 256x256. Le tissu rouge et le bleu c'est le même (Fabric019) qu'on a just recoloré. L'astronaute et la tasse de café viennent de scikit-image (`skimage.data`). -->
