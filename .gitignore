@@ -11,3 +11,8 @@ wheels/
 
 # notes perso
 problemes.md
+todo.md
+
+# les figures se refont avec les scripts (fig_gen/ et experiences/)
+figures/*
+!figures/.gitkeep
