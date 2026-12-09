@@ -48,7 +48,8 @@ rows = [
 
 fig, axes = plt.subplots(len(rows), 5, figsize=(10, 2 * len(rows)))
 
-for r, mix in enumerate(rows, debug=False):
+debug=False
+for r, mix in enumerate(rows):
     A, B = mix
     # A, 50/50, B
     synth = []
