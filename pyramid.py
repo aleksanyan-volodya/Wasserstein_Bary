@@ -6,7 +6,7 @@ provided in:
     code : https://github.com/LabForComputationalVision/pyrtools
     [33] Simoncelli, Freeman, Adelson, Heeger. Shiftable multiscale transforms.
          IEEE Trans. Info. Theory 38 (1992) 587-607
-"""
+""" 
 import numpy as np
 import pyrtools as pt
 
