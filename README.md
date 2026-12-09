@@ -7,28 +7,38 @@ In this README file we will talk briefly about what their paper is about, for mo
 - tests : `uv run python -m tests.test_wasserstein` (same for `test_pyramid`, `test_textures`)
 - figures : `uv run python -m fig_gen.fig1` (same for `fig2`, `fig3`, `color_transfer`, `fig4`, `fig5`, `cas_limites`, `fig7`), result to be found in `figures/`. The texture ones take some minutes (5 to 10 min)
 
-## Some contexte
-The paper we are studying doesn't provide any implementation or direct to ay github repository, in the paper, the discuss about texture synthesis. They first showed the different methods to do the latter, their method enters particularly in the **statistical texture synthesis branch**. 
-They present in their paper three usecases of their idea in texture synthesis, and we tried to implement each one of them:
-  - Multiscale Oriented Decompositions (ref section 4.1 of the paper)  
-  **Remark:**
-      For this part, we need to build pyramide steerable filters which were referenced to a previous work `[33] Simoncelli, Freeman, Adelson, Heeger, "Shiftabl multiscale transforms", IEEE Trans. Info. Theory 38 (1992), via le code de leur labo :  pyrtools (https://github.com/LabForComputationalVision/pyrtools), licence MIT`. The code is available to the public for this paper, therefore, we used that directly without having the need to reimplement it.
-  - First Order Statistical Mixing (ref section 4.2 of the paper)
-  - Higher Order Statistical Mixing (ref section 4.3 of the paper)
+## How to run it
+- install the environment by going to the root of the repo then `uv sync`
+- for tests `uv run python -m tests.test_wasserstein` (do the same for `test_pyramid` and `test_textures`)
+- to obtain figures `uv run python -m fig_gen.fig1` (idem for `fig2`, `fig3`, `color_transfer`, `fig4`, `fig5`, `cas_limites`, `fig7`)
+- for our extra experiments `uv run python -m experiences.n_directions` (idem for `sliced_vs_exact`, `mix_images_vs_modeles`, `taille_blocs`, `projection_couleurs`, `reglages_pyramide`)
 
-# The code structuring
+The `figures/` folder is empty now, but every script for figures save its image in it. The point clouds ones take a few seconds, the texture ones take a few minutes (fig4, fig5 and fig7 around 5-10min each).
+
+## Some context
+The paper doesn't come with any code or github repo, so everything here was written from the paper only and from scratch (except the pyramid, see below).
+The paper is about texture synthesis and their method belongs to the **statistical texture synthesis** family. After the maths part (Wasserstein distance, sliced Wasserstein, barycenters with a SGD, projections), they show three uses of it and we tried to implement each one :
+  - Multiscale Oriented Decompositions (section 4.1)
+    **Remark:** for this part we need the steerable pyramid, which comes from a previous work : Simoncelli, Freeman, Adelson, Heeger, "Shiftable multiscale transforms", IEEE Trans. Info. Theory 38 (1992). Their lab made the code public (pyrtools, https://github.com/LabForComputationalVision/pyrtools, MIT licence), so we used it directly instead of rewriting it.
+  - First Order Statistical Mixing (section 4.2)
+  - Higher Order Statistical Mixing (section 4.3)
+
+Some parameters are not given in the paper (like number of directions per step, number of iterations, how the 4x4 blocks are cut...). Our choices are written in the comments of the code and discussed in the report.
+
+## The code structure
 - `wasserstein.py` : the maths of the paper, W2, sliced W2, barycenters with the SGD, projections (sections 2 and 3)
 - `pyramid.py` : the steerable pyramid with pyrtools, decompose and reconstruct an image (section 4.1)
 - `textures.py` : the texture mixing, first order (4.2) and with the 4x4 blocks (4.3)
 - `utils.py` : small things, load an image, image -> points
-- `fig_gen/` : one script per figure, they save the result in `figures/`
+- `fig_gen/` : one script per figure of the paper (+ the color transfer and the limit cases)
+- `experiences/` : things the paper doesn't show, to test its limits (number of directions, sliced vs exact barycenter, block size, ...). The comment at the top of each script says what we test
 - `tests/` : simple asserts to check the code does what we think
 - `data/` : our images (shapes, photos, flags, textures)
+- `figures/` : where the scripts save the results
 
-## Crédits
-
-- `data/duck.png` : "Duck vector" par Thekenoshin, 2016, https://commons.wikimedia.org/wiki/File:Duck_vector.png, licence CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Fichier renommé, pas modifié.
-- les autres silouhettes de `data/` (cercle, +, carré, X, Y, Z) : dessinées par nous avec Excalidraw.
+## Credits
+- `data/duck.png` : "Duck vector" by Thekenoshin, 2016, https://commons.wikimedia.org/wiki/File:Duck_vector.png, licence CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Renamed, not modified.
+- the other shapes in `data/` (circle, plus, square, X, Y, Z) : drawn by us with Excalidraw.
 - `data/algeria_mountains.png` (Garet el Djenoun, Teffedest, Algeria) : Linus Wolf, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/), via Wikimedia Commons.
 - `data/armenia_forest.png` (Geghard landscape, Armenia) : © Vyacheslav Argenberg, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), via Wikimedia Commons.
 - `data/flag_algeria.png` : Original: National Liberation Front of Algeria, Vector: SKopp, domaine public, via Wikimedia Commons.
