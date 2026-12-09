@@ -1,0 +1,72 @@
+\documentclass[sigconf,nonacm]{acmart}
+\setcopyright{none}
+\settopmatter{printacmref=false}
+
+\AtBeginDocument{%
+  \providecommand\BibTeX{{Bib\TeX}}}
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{subcaption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{tikz}
+\graphicspath{ {./figures/} }
+
+\input{macros}
+
+\begin{document}
+
+\title{Wasserstein Barycenters for Texture Mixing}
+\subtitle{Project report on Rabin et al.\ (SSVM 2011) -
+  Geometric Data Analysis, MVA 2026-2027}
+
+\author{Volodya Aleksanyan}
+\email{volodya.aleksanyan@universite-paris-saclay.fr}
+\affiliation{%
+  \institution{Université Paris-Saclay, M2 Mathématiques et IA}
+  \city{Orsay}
+  \country{France}}
+
+\author{Oualid Chabane}
+\email{oualid.chabane@universite-paris-saclay.fr}
+\affiliation{%
+  \institution{ENS Paris-Saclay, Master MVA}
+  \city{Gif-Sur-Yvette}
+  \country{France}}
+
+\renewcommand{\shortauthors}{Aleksanyan and Chabane}
+
+\begin{abstract}
+The paper ``Wasserstein Barycenter and its Application to Texture Mixing'' discusses the texture synthesis problem, where one is interested in generating from random noise, textures that have the same characteristics as a bank of provided textures. Its main contributions of the paper are four. First, a new definition of a barycenter of statistical distributions. Second, a stochastic gradient descent algorithm to compute it. Third a projection operator of a distribution to a set of distributions. Last, a general framework to statistical texture synthesis. Our work consisted of implementing the code.
+We reproduced the most relevant figures of the paper and conducted three experiments that test cases beyond those presented in the paper, showing strengths and limitations of some of its choices.
+\end{abstract}
+
+\keywords{Texture Synthesis, Sliced Optimal Transport, Wasserstein barycenter, Projection Operators}
+
+\begin{teaserfigure}
+  \centering
+  \includegraphics[width=0.65\textwidth,trim={85bp 40bp 68bp 28bp},clip]{fig4.png}
+  \caption{Texture mixing with the barycenter of the first-order model, weights $(1-t,t)$. Top is grass ($t=0$) to dead leaves ($t=1$) and the bottom is gravel to sand. Every image is synthesized from noise}
+  \label{fig:teaser}
+\end{teaserfigure}
+
+\maketitle
+
+\input{sections/00-general-notes}
+\input{sections/01-introduction}
+\input{sections/02-context}
+\input{sections/03-background}
+\input{sections/04-method}
+\input{sections/05-experiments}
+\input{sections/06-limitations}
+\input{sections/07-conclusion}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\appendix
+\input{sections/A-appendix}
+
+\end{document}

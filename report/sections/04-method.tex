@@ -1,0 +1,174 @@
+\section{Method}
+\label{sec:method}
+
+Given textures $Y_1, \dots, Y_n$ and weights $\rho_1, \dots, \rho_n \geq 0$ such that $\sum_i \rho_i = 1$, the goal is to generate a texture $X$ that resembles each texture $Y_i$ in proportion $\rho_i$.
+Since each texture is described by distributions, $X$ should lie at the barycenter of the weighted distributions of $Y_i$. The question is then how to define this barycenter.\\
+
+Heeger-Bergen's method~\cite{heeger1995pyramid} solves this partially (Section~\ref{sec:hb}). To mix several textures one needs a notion of a barycenter of distributions and a way to project a distribution over a set of distributions.
+\begin{itemize}
+    \item \textbf{We need a notion of a barycenter} because in Heeger-Bergen we try to minimize the distance between the one dimensional vectors $X$ and $Y$ using the $W$ distance. In a texture mixing task, we might have several $Y$'s, therefore, we try to make $X$ converge to the center of mass of these $Y$'s, hence the need to define the barycenter.
+    \item \textbf{Why would We need a projection} because Heeger-Bergen's sorting step moves each band to the closest cloud with the target distribution (closest permutation), which is a 1D projection. In 1D this is just a sort, but for several dimensions sorting is undefined due to the lack of a total ordering, so a projection in $\mathbb{R}^d$ is needed.
+\end{itemize}
+
+\subsection{Wasserstein barycenter (first contribution of
+the paper)}
+\label{sec:method-barycenter}
+The first contribution of the paper is the following. The Euclidean barycenter (center of mass) is computed as the sum of all the points $x_j$ of the object weighted by the mass of each point $\rho_j$,
+\begin{equation}
+  \label{eq:eucl-bar}
+  x^\star = \sum_{j\in J} \rho_j\, x_j,
+  \qquad \rho_j \ge 0,\quad \sum_{j\in J}\rho_j = 1 .
+\end{equation}
+This definition can be generalized by minimizing another energy. With the Wasserstein distance as energy, it gives the Wasserstein barycenter of a family of point clouds $\{Y^j\}_{j\in J}$:
+\begin{equation}
+  \label{eq:w-bar}
+  \mathrm{Bar}(\rho_j, Y^j)_{j\in J} \in \operatorname*{argmin}_{X}\;
+  E(X) = \sum_{j\in J} \rho_j\, W(X, Y^j)^2 .
+\end{equation}
+The \emph{sliced Wasserstein barycenter} is simply
+\begin{equation}
+  \label{eq:sw-bar}
+  \widetilde{\mathrm{Bar}}(\rho_j, Y^j)_{j\in J} \in \operatorname*{argmin}_{X}\;
+  \widetilde E(X) = \sum_{j\in J} \rho_j\, \widetilde W(X, Y^j)^2 .
+\end{equation}
+where $\widetilde W$ is the sliced Wasserstein distance presented earlier.
+The paper prints its Eq.~(9) without the weights $\rho_j$ and the square:
+\begin{equation*}
+  \widetilde E(X) = \int_{\theta\in\mathbb{S}^{d-1}} \sum_{j\in J} W(X_\theta, Y^j_\theta)\, d\theta .
+\end{equation*}
+
+\subsection{Computing Wasserstein Barycenter (second
+contribution of the paper)}
+\label{sec:method-sgd}
+The second contribution of the paper is the following. The Equation~\eqref{eq:w-bar} has no known closed form~\cite{rabin2011wasserstein}, except in the one-dimensional case, where the barycenter is given by:
+\begin{equation}
+  \label{eq:1d-bar}
+  \forall\, 0 \le i < N, \qquad
+  \big(\mathrm{Bar}(\rho_j, Y^j)_{j\in J}\big)_i = \sum_{j\in J} \rho_j\, Y^j_{\sigma_{Y^j}(i)} .
+\end{equation}
+where $\sigma_{Y^j}$ is the optimal assignment for the feature image $Y^j$, that is the permutation that sorts $Y^j$ (Section~\ref{sec:bg-1d})
+(proof in Appendix~\ref{app:gauss}).
+
+In higher dimensions, the authors proposed a Stochastic Gradient Descent approach~\cite{bottou1998online}, with guarantees of convergence to a local minimum only for a decaying step $\eta_k \sim 1/k^\alpha$, $1/2<\alpha\le 1$. In practice the paper uses the fixed step $\eta_k=1$, which loses these convergence guarantees.
+
+Proceeding to write the algorithm, since we cannot take the integral of Equation~\eqref{eq:sw-bar}, we discretize over the sphere, and we take a random orthonormal basis. Therefore the loss becomes
+\begin{equation*}
+  \widetilde E_k(X)
+  = \sum_{j\in J} \rho_j \sum_{\theta\in\Omega_k}
+    \min_{\sigma\in\Sigma_N} \sum_{i\in I}
+    \big\langle X_i - Y^j_{\sigma(i)},\, \theta \big\rangle^2 .
+\end{equation*}
+For fixed assignments $\sigma^j_\theta$, $\widetilde E_k$ is quadratic in $X$, its gradient with respect to $X_i$ is $2\big(H_k X_i - \sum_{\theta\in\Omega_k}\sum_{j\in J}\rho_j \langle Y^j_{\sigma^j_\theta(i)},\theta\rangle\,\theta\big)$ and its Hessian is $2H_k$, with $H_k=\sum_{\theta\in\Omega_k}\theta\theta^\top$ (derivation in Appendix~\ref{app:grad}).
+
+
+The algorithm we use is stochastic gradient descent as the following:
+\begin{enumerate}
+  \item initialize $X^{(0)}$ as one of the clouds $Y^j$;
+  \item at each iteration $k$, draw a random orthonormal basis $\Omega_k$;
+  \item for each $\theta\in\Omega_k$ and each $j\in J$, sort the projections to get the assignments $\sigma^j_\theta$
+  \item compute the gradient
+  \item Apply the newton update
+  \item Repeat 2 to here until convergence
+\end{enumerate}
+
+By this way, we are able to compute a barycenter distribution for any input dimension data. The complexity is given by \\$O(I|\Omega_k||J|N(\log N + d))$ where $I$ is the number of iterations, $|\Omega_k|$ is the number of directions per iteration, $|J|$ is the number of exemplars we are mixing, $Nd$ is the cost of projecting a cloud on one direction and $N\log N$ is the complexity of the sorting procedure (Quick Sort for example) we are using to compute the sliced Wasserstein distances.
+
+\subsection{Projection Operator (third contribution of
+the paper)}
+\label{sec:method-proj}
+The third contribution of the paper, (check Figure~\ref{fig:proj-perm} ) is their method to compute a projection of a distribution on a set, where this contribution is defined by minimizing the following distance:
+\begin{equation}
+  \label{eq:proj-def}
+  \mathrm{Proj}_{[Y]}(X) = \operatorname*{argmin}_{Z\in[Y]} \|X - Z\|^2,
+  \qquad \text{i.e.} \quad
+  \mathrm{Proj}_{[Y]}(X)_i = Y_{\sigma^\star(i)},
+\end{equation}
+where $\sigma^\star$ as usual refers to the optimal assignment. The paper prints the right-hand side as $X_{\sigma^\star(i)}$ in its Eq.~(11).
+The distance used for the projection is the Wasserstein distance in disguise. To compute this quantity, we use a slightly simplified version of the SGD presented above, with two modifications: 
+\begin{itemize}
+    \item a single target ($|J|=1$ and $\rho_1=1$)
+    \item step 1: initialize $X^{(0)} = X$, this is crucial, because this optimization problem is not convexe, and by setting the initial condition as $X$, even if we fall in a local minima, it will be very likely a local minima close to $X$, which reduces the nonsense the minimization can produce. check Appendix~\ref{app:nonconvex} for non convexity analysis. 
+\end{itemize}
+The output $X^{(\infty)}$ is the approximate projection of $X$ on $[Y]$.
+This is the sliced projection, Eq.~(12) of the paper:
+\begin{equation}
+  \label{eq:sliced-proj}
+  \widetilde{\mathrm{Proj}}_{[Y]}(X) = X^{(\infty)}, \qquad X^{(0)} = X,
+\end{equation}
+where $X^{(\infty)}$ is the limit of the iterates $X^{(k)}$ of the descent.
+
+\newcommand{\img}[5]{
+  \fill[#3] (#1,#2) rectangle ++(0.25,0.25);
+  \fill[#4] (#1,#2) ++(0.25,0) rectangle ++(0.25,0.25);
+  \fill[#5] (#1,#2) ++(0.5,0) rectangle ++(0.25,0.25);
+  \draw (#1,#2) rectangle ++(0.75,0.25);
+}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.9]
+
+\draw[->] (-1.5,-0.5) -- (-0.4,-0.5) node[right] {\scriptsize $x_1$};
+\draw[->] (-1.5,-0.5) -- (-0.8,0.1) node[above right] {\scriptsize $x_2$};
+\draw[->] (-1.5,-0.5) -- (-1.5,0.6) node[above] {\scriptsize $x_3$};
+
+\fill[gray!15] (0,0) -- (6,0) -- (7.5,2.5) -- (1.5,2.5) -- cycle;
+\draw (0,0) -- (6,0) -- (7.5,2.5) -- (1.5,2.5) -- cycle;
+\node at (3.75,-0.35) {\scriptsize images with the same mean gray level as $Y$};
+
+\draw[blue,dashed] (1.2,3.7) -- (1.2,0.85);
+\draw (1.2,1.05) -- (1.35,1.05) -- (1.35,0.85);
+\draw[blue,dashed] (1.2,0.85) -- (2.45,0.62);
+\draw[->,thick,blue] (1.4,3.7) -- (2.75,0.78);
+
+\img{5.175}{1.125}{black}{gray!60}{white}
+\img{4.275}{1.775}{gray!60}{black}{white}
+\img{2.475}{1.775}{gray!60}{white}{black}
+\img{1.575}{1.125}{white}{gray!60}{black}
+\img{2.475}{0.475}{white}{black}{gray!60}
+\img{4.275}{0.475}{black}{white}{gray!60}
+
+\node at (6.3,1.25) {$Y$};
+
+\img{0.825}{3.7}{gray!15}{gray!90}{gray!45}
+\node[blue] at (1.2,4.25) {$X$};
+\node[blue] at (3.3,2.9) {\scriptsize $\mathrm{Proj}_{[Y]}(X)$};
+
+\end{tikzpicture}
+\caption{The $6$ reorderings of a $3$-pixel image $Y$. They all have the same mean gray level, so they lie in one plane. The projection seem non orthogonal because we are visualzing in a euclidean space, but the projector is orthogonal in the Wasserstein distance}
+\label{fig:proj-perm}
+\end{figure}
+
+
+
+\subsection{Application to texture mixing (fourth
+contribution of the paper)}
+\label{sec:method-textures}
+
+The fourth contribution of this paper is providing a framework for statistical texture synthesis that includes several earlier methods as special cases.
+With a single exemplar ($|J|=1$) and 1D distributions, it reduces to the algorithm of Heeger and Bergen~\cite{heeger1995pyramid} described in Section~\ref{sec:hb}.
+With joint distributions of neighboring coefficients (Section~4.3 of the paper), it takes the idea of Portilla and Simoncelli~\cite{portilla2000parametric}. It only covers their model partly, since the joint distributions are matched inside each band, and the matching across scales and orientations is left as future work by the paper.
+The paper applies the sliced barycenter~\eqref{eq:sw-bar} and the sliced projection to texture mixing, generalizing the algorithm of Heeger and Bergen to color textures and to several exemplars.
+
+\paragraph{Multiscale oriented decomposition.}
+The exemplars are color images $f^j \in \mathbb{R}^{P\times3}$ with $P$ pixels, decomposed into the bands of the steerable pyramid as in Section~\ref{sec:hb} (Equation~\eqref{eq:hb-conv}). The paper uses a steerable wavelet tight frame with $4$ scales and $4$ orientations, and a low-pass and a high-pass frame, so $|L|=4\times4+2=18$~\cite{simoncelli1992shiftable}. Unlike Heeger and Bergen, each coefficient $\langle f^j,\psi_{\ell,n} \rangle \in \mathbb{R}^3$ is obtained by projection of the RGB color channels on the atom, so the coefficients of a band form a point cloud in $\mathbb{R}^3$ instead of a 1D histogram.
+In our code, the frame is the steerable pyramid of pyrtools~\cite{simoncelli2026pyrtools}, applied to each color channel separately, with 18 bands
+
+\paragraph{First-order statistical mixing.}
+Following Heeger and Bergen, the first-order model keeps the distributions
+$Y^{\ell, j} = \{\langle f^j, \psi_{\ell,n} \rangle\}_n \subset \mathbb{R}^3$ for all $\ell\in L$ and $j \in J$, with the distribution of the pixel colors $f^j$.
+It computes the barycentric model $Y^{\ell}=\widetilde{\mathrm{Bar}}(\rho_j, Y^{\ell, j})_{j \in J}$ for every band and $Y=\widetilde{\mathrm{Bar}}(\rho_j,f^j)_{j \in J}$ for the colors, with the algorithm in Section~\ref{sec:method-sgd}.
+The synthesis is then the loop of Section~\ref{sec:hb}, starting from a white color noise $f^{(0)}$, with two changes:
+\begin{itemize}
+  \item the targets are the barycenters $Y^\ell$ and $Y$ instead of the bands and colors of one exemplar
+  \item the 1D sorts of steps 2 and 4 are replaced by sliced projections in $\mathbb{R}^3$ (Eq.~(13) of the paper).
+\end{itemize}
+The paper writes the reconstruction sum of its Eq.~(14) over $k\in K$, we read it as the sum over the bands $\ell \in L$ of Equation~\eqref{eq:hb-recon}.
+
+\paragraph{Higher-order statistical mixing.}
+The paper states that the main limitation of the previous mixing is that it ignores the spatial correlation between coefficients giving bad results on structured textures like a brick wall (Fig.~6 of~\cite{rabin2011wasserstein}). Thus, using the Portilla and Simoncelli approach, they add for each band the joint distribution of the coefficients in a neighborhood $\mathcal{N}(n) = n+ \mathcal{N}$ of each position, $C^{\ell, j}_{\mathcal{N}}=\{Y^{\ell,j}\{m\},m \in \mathcal{N}(n)\}_n \subset \mathbb{R}^{3|\mathcal{N}|}$.
+Here $Y^{\ell,j}\{m\}$ is the coefficient of band $\ell$ at position $m$, so one point of $C^{\ell,j}_{\mathcal{N}}$ is the block of coefficients around $n$. The paper takes for $\mathcal{N}$ a $4\times4$ square, which gives points in $\mathbb{R}^{48}$. The barycenters $C^{\ell}_{\mathcal{N}}=\widetilde{\mathrm{Bar}}(\rho_j, C^{\ell,j}_{\mathcal{N}})_{j\in J}$ are computed once, with the same descent in $\mathbb{R}^{48}$. In each synthesis round, the coefficients $c^{(k)}_{\ell,n}$ of a band given by Eq.~(13) of the paper are cut into blocks, the cloud of blocks is projected on $[C^{\ell}_{\mathcal{N}}]$ with the sliced projection, and the image is reconstructed from the projected coefficients as in step 3 of Section~\ref{sec:hb}.
+
+The paper does not say how the blocks are taken, so this part is our choice. Our blocks do not overlap (stride $4$), so each coefficient is in exactly one block and the projected blocks are put back in the band without averaging. A band then gives $16$ times fewer points than it has coefficients, and the orthonormal basis of each descent step has $48$ directions. We also keep the final projection of the pixel colors, which the paper does not mention for this model (it only says that the image is reconstructed with its Eq.~(14)), and we test removing it in Appendix~\ref{app:texture}.
+
+

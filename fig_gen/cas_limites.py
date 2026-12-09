@@ -4,7 +4,6 @@ We want to see when the method does not work
 Each row : 
     texture A, synthesis of A, mix 50/50, synthesis of B, texture B
 """
-from doctest import debug
 
 import numpy as np
 import matplotlib.pyplot as plt

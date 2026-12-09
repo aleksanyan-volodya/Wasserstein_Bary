@@ -1,0 +1,17 @@
+\section{Introduction}
+\label{sec:intro}
+
+A texture is an image whose content looks the same everywhere, such as grass, gravel, a brick wall or a knitted fabric. Rabin et al.~\cite{rabin2011wasserstein} (the paper we are analyzing) study texture mixing, where a few exemplar textures and a weight for each of them are given, and the goal is a new texture that lies between them, for instance grass that turns into dead leaves when the weight moves from one exemplar to the other (Figure~\ref{fig:teaser}).
+
+Texture synthesizes by definition is texture synthesis means generating a new image that looks like the same as a given bank of textures examples, or a texture without being a copy of it (being a copy is an un-interesting case of texture synthesis). This might seem a trivial task, since one could take the convex combination of the pixel values and expect consistent results. Doing so produces uninteresting textures, in many cases, this mixing will look like superposing the two images, each with 50\% opacity. Therefore, a lot of work is being conducted in this field to tackle
+ his problem, and our paper, is particularly interested in the statistical methods which now-days hold the state of the art in texture
+synthesis tasks.\\
+
+As a summary, the paper describes a texture by the distributions of its pixel colors and of its coefficients in a steerable pyramid~\cite{simoncelli1992shiftable}. We will explain this further below, but for now, you can understand it as, the paper instead of dealing with pixel values, it deals with the distribution of the coefficients of the features of the textures (including the pixel values), and mixes them by taking the Wasserstein barycenter of these distributions, band by band. Since the exact barycenter is too costly to compute, the authors replace it by a sliced barycenter, computed with a stochastic gradient descent on 1D projections.\\
+
+\textbf{Note: } In order to understand the terms we are using in below, we recommend to read the Method and Context sections before, in order to have the necessary understanding and terminology.
+
+\paragraph{Contributions of this report.}
+We first re-implemented the exact and sliced Wasserstein distances, tested on the 1D case by sorting, the stochastic gradient descent, and the exact and sliced projections. In particular, we reproduced figures 1, 2 and 3 of the paper and gave an example of color transfer. Our version of the texture synthesis of Fig.~4 of the paper (convention: Fig. N references figures from the original paper, and Figure N references the figures in this reports), with the first-order model, is in Figure~\ref{fig:teaser}. \\
+Then we tested the method on cases the paper does not show (Section~\ref{sec:limitations}). With $d$ random directions per step instead of an orthonormal basis the sliced energy did not settle in our run, and for $d=48$ it went up to more than $10^6$ times its initial value. The first-order texture model lost the layout of the bricks, the tiles and the checkerboard.
+

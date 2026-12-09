@@ -1,0 +1,138 @@
+\section{Background}
+\label{sec:background}
+
+\subsection{Wasserstein distance between point clouds}
+\label{sec:bg-wasserstein}
+Informally, the Wasserstein distance is the minimal effort needed to move one
+pile of sand so that it takes the shape of another. Mathematically, for two
+point clouds $X=\{X_i\}_{i\in I}$ and $Y=\{Y_i\}_{i\in I}$ of the same size
+$N$ in $\mathbb{R}^d$, the quadratic Wasserstein distance is
+\begin{equation}
+  \label{eq:wasserstein}
+  W(X,Y)^2 \;=\; \min_{\sigma\in\Sigma_N}\; \sum_{i\in I} \big\|X_i - Y_{\sigma(i)}\big\|^2,
+\end{equation}
+where $\Sigma_N$ is the set of all permutations of $N$ elements. The optimal
+permutation $\sigma^\star$ tells which point of $X$ is sent to which point of $Y$.
+A point cloud represents a distribution, so the order of its points should not matter. For $\sigma \in \Sigma_N$ we write $X_\sigma=(X_{\sigma(i)})_{i \in I}$ and $[X]=\{X_\sigma : \sigma \in \Sigma_N\}$ for the set of all the point clouds that represent the same distribution as $X$.
+
+\begin{lemma}[Permutation invariance]
+\label{lem:perm-invariance}
+    For all point clouds $X,Y$ of size $N$ and all $\sigma_1,\sigma_2 \in \Sigma_N$, $W(X_{\sigma_1}, Y_{\sigma_2}) = W(X,Y)$.
+    Also, $W(X,Y)=0$ iff $X\in[Y]$. Thus, $W$ is well defined on the classes $[X]$ (proof in Appendix~\ref{app:perm}).
+\end{lemma}
+
+\subsection{The one-dimensional case}
+\label{sec:bg-1d}
+An interesting result is that in the one dimensional case, in the one dimensional case, the distance reduces to the Euclidean distance between the ordered vectors associated to the point clouds, meaning
+\begin{equation}
+  \label{eq:1d}
+  \sigma^\star = \sigma_Y \circ \sigma_X^{-1},
+\end{equation}
+where $\sigma_X$ and $\sigma_Y$ are the permutations that sort the points in
+increasing order ($X_{\sigma_X(1)}\le\dots\le X_{\sigma_X(N)}$, as in Eq.~(4) of the paper).
+The full proof is given in Appendix~\ref{app:proof-1d}.
+As a consequence, with $x_{(1)}\le \dots \le x_{(N)}$, $W(X,Y)^2=\sum_{k=1}^N\big(x_{(k)}-y_{(k)}\big)^2$, which is $O(N\log N)$ with a sorting algorithm.
+
+\subsection{Sliced Wasserstein distance}
+\label{sec:bg-sliced}
+This is the heart of the paper, check the Figure~\ref{fig:sliced-ot}. Finding the optimal permutation by brute force
+is inefficient, since its complexity is $O(N!)$. An alternative method to overcome this is the one of
+Kantorovich, who formulated the
+problem as a linear programming problem as follows:
+\begin{equation}
+  \label{eq:lp}
+  W(X,Y)^2 = \min_{P\in\mathcal{P}_N} \sum_{i,j\in I} P_{i,j}\,\|X_i - Y_j\|^2,
+\end{equation}
+where $\mathcal{P}_N$ is the set of bistochastic matrices (nonnegative
+matrices whose rows and columns sum to $1$).
+This problem can be solved in $O(N^{2.5}\log N)$~\cite{burkard2009ass}, but this is still very inefficient when we deal with images, because of the large number of points $N$. Therefore, instead of computing the exact distance, we opt for an approximation from sliced optimal transport which consists of projecting the point clouds on directions $\theta$ of the unit sphere and averaging the 1D distances,
+\begin{equation}
+  \label{eq:sliced}
+  \widetilde W(X,Y)^2 = \int_{\theta\in\mathbb{S}^{d-1}} W(X_\theta, Y_\theta)^2\, d\theta,
+  \qquad X_\theta = \{\langle X_i,\theta\rangle\}_{i\in I}\subset\mathbb{R}.
+\end{equation}
+Each 1D distance $W(X_\theta,Y_\theta)$ is a 1D optimal transport problem which can simply be solved with Equation~\eqref{eq:1d}, in $O(N\log N)$ operations.
+
+The paper does not say how $d\theta$ is normalized. In our code, we estimated the integral by the mean over random directions drawn uniformly on the unit sphere, corresponding to taking $d\theta$ as the uniform probability on $\mathbb{S}^{d-1}$.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[scale=0.55]
+
+\node at (3,3.6) {1D OT on each direction};
+
+\draw (-3,2) circle (0.7);
+\draw[->,thick] (-3,2) -- (-2.3,2) node[right] {$\theta_1$};
+\draw[->,thick] (-3,2) -- (-3,2.7) node[above] {$\theta_2$};
+\node at (-3,0.9) {$\mathbb{S}^1$};
+
+\draw[blue] (0,-0.5) -- (1.8,2.5);
+\fill[blue] (0,-0.5) circle (3pt);
+\fill[blue] (0.6,0.5) circle (3pt);
+\fill[blue] (1.2,1.5) circle (3pt);
+\fill[blue] (1.8,2.5) circle (3pt);
+\node[blue] at (0.9,-1) {$X$};
+
+\draw[red,dashed] (5,1.5) circle (1);
+\fill[red] (5.87,2) circle (3pt);
+\fill[red] (4.5,2.37) circle (3pt);
+\fill[red] (4.13,1) circle (3pt);
+\fill[red] (5.5,0.63) circle (3pt);
+\node[red] at (6.4,1.2) {$Y$};
+
+\draw[->] (-0.5,-2) -- (6.5,-2) node[right] {$\theta_1$};
+\fill[blue] (0,-2) circle (3pt);
+\fill[blue] (0.6,-2) circle (3pt);
+\fill[blue] (1.2,-2) circle (3pt);
+\fill[blue] (1.8,-2) circle (3pt);
+\fill[red] (4.13,-2) circle (3pt);
+\fill[red] (4.5,-2) circle (3pt);
+\fill[red] (5.5,-2) circle (3pt);
+\fill[red] (5.87,-2) circle (3pt);
+\draw[->] (0,-2) to[bend right=40] (4.13,-2);
+\draw[->] (0.6,-2) to[bend right=40] (4.5,-2);
+\draw[->] (1.2,-2) to[bend right=40] (5.5,-2);
+\draw[->] (1.8,-2) to[bend right=40] (5.87,-2);
+
+\draw[->] (-1,-1) -- (-1,3) node[above] {$\theta_2$};
+\fill[blue] (-1,-0.5) circle (3pt);
+\fill[blue] (-1,0.5) circle (3pt);
+\fill[blue] (-1,1.5) circle (3pt);
+\fill[blue] (-1,2.5) circle (3pt);
+\fill[red] (-1,0.63) circle (3pt);
+\fill[red] (-1,1) circle (3pt);
+\fill[red] (-1,2) circle (3pt);
+\fill[red] (-1,2.37) circle (3pt);
+\draw[->] (-1,-0.5) to[bend left=60] (-1,0.63);
+\draw[->] (-1,0.5) to[bend left=60] (-1,1);
+\draw[->] (-1,1.5) to[bend left=60] (-1,2);
+\draw[->] (-1,2.5) to[bend left=60] (-1,2.37);
+
+\node at (13,3.6) {Back in 2D};
+
+\draw[blue] (10,-0.5) -- (11.8,2.5);
+\fill[blue] (10,-0.5) circle (3pt);
+\fill[blue] (10.6,0.5) circle (3pt);
+\fill[blue] (11.2,1.5) circle (3pt);
+\fill[blue] (11.8,2.5) circle (3pt);
+
+\draw[red,dashed] (15,1.5) circle (1);
+\fill[red] (15.87,2) circle (3pt);
+\fill[red] (14.5,2.37) circle (3pt);
+\fill[red] (14.13,1) circle (3pt);
+\fill[red] (15.5,0.63) circle (3pt);
+
+\draw[green!50!black,thick] (14.13,0.63) circle (4pt);
+\draw[green!50!black,thick] (14.5,1) circle (4pt);
+\draw[green!50!black,thick] (15.5,2) circle (4pt);
+\draw[green!50!black,thick] (15.87,2.37) circle (4pt);
+
+\draw[->] (10,-0.5) -- (14.0,0.6);
+\draw[->] (10.6,0.5) -- (14.35,0.97);
+\draw[->] (11.2,1.5) -- (15.35,1.97);
+\draw[->] (11.8,2.5) -- (15.72,2.37);
+
+\end{tikzpicture}
+\caption{Sliced optimal transport with two orthogonal directions $\theta_1, \theta_2$ taken from the circle $\mathbb{S}^1$. On the left is the $X$ which forms line and the $Y$ which forms a circle are projected on $\theta_1$ and $\theta_2$, and in 1D, optimal transport matches the points in sorted order (arrows). On the right is each point of $X$ moves to the green point whose coordinates are its two 1D targets. One step does not land on $Y$, but repeating it with new random directions brings $X$ closer to $Y$.}
+\label{fig:sliced-ot}
+\end{figure*}

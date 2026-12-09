@@ -1,0 +1,200 @@
+\section{Proof of the one-dimensional case Wasserstein distance}
+\label{app:proof-1d}
+   This proof is adapted from the first exercise sheet (TD1) of the optimal transport course of Gabriel Peyré.\\
+    \noindent\textbf{Proposition} (Monotone matching on the line)\textbf{.} \textit{Assume that $x_1, \dots, x_n$ are pairwise distinct and that $y_1, \dots, y_n$ are pairwise distinct. If $C_{i,j} = h(x_i - y_j)$ for a strictly convex function $h : \mathbb{R} \to \mathbb{R}$, then the unique optimizer is the order-preserving permutation, characterized by $(x_i - x_{i'})(y_{\sigma(i)} - y_{\sigma(i')}) > 0$ for every $i \neq i'$. In particular, the result applies to $h(s) = |s|^p$ for $p > 1$.}
+    
+    \medskip
+    \noindent\textit{Proof.} A permutation that does not preserve order contains an inversion: after relabeling, $x < x'$ are matched to $y' > y$. Set $d = y' - y > 0$ and
+    \[
+    D(s) = \frac{h(s) - h(s - d)}{d}.
+    \]
+    Strict convexity of $h$ makes $D$ strictly increasing. Therefore
+    \[
+    h(x - y') + h(x' - y) - h(x - y) - h(x' - y') = d\,\big(D(x' - y) - D(x - y)\big) > 0 .
+    \]
+    Swapping the two inverted targets strictly lowers the cost. \hfill $\square$
+    
+    \medskip
+    If $h$ is convex but not strictly convex, the same exchange inequality is non-strict. The equal-rank matching remains optimal, but other, non-monotone optimizers can coexist. To construct a monotone optimizer, choose sorting permutations $\sigma_X, \sigma_Y$ such that $x_{\sigma_X(1)} \leqslant x_{\sigma_X(2)} \leqslant \dots$ and $y_{\sigma_Y(1)} \leqslant y_{\sigma_Y(2)} \leqslant \dots$ and match $x_{\sigma_X(k)}$ with $y_{\sigma_Y(k)}$. Thus $\sigma = \sigma_Y \circ \sigma_X^{-1}$ is optimal.
+
+
+\section{One-dimensional and Gaussian barycenters}
+\label{app:gauss}
+\paragraph{One-dimensional point clouds.} We prove Equation~\eqref{eq:1d-bar} for $d=1$. As in Section~\ref{sec:bg-1d}, we write $x_{(1)}\le\dots\le x_{(N)}$ for the sorted values of $X$ and $y^j_{(1)}\le\dots\le y^j_{(N)}$ for those of $Y^j$. The 1D result of Section~\ref{sec:bg-1d} gives the energy of Equation~\eqref{eq:w-bar} as
+\[
+E(X) = \sum_{j\in J}\rho_j \sum_{k=1}^N \big(x_{(k)}-y^j_{(k)}\big)^2 = \sum_{k=1}^N \Big(\sum_{j\in J}\rho_j\big(x_{(k)}-y^j_{(k)}\big)^2\Big),
+\]
+so $E$ depends on $X$ only through its sorted values, and each term of the sum over $k$ depends on one of them only. Since $\rho_j\ge0$ and $\sum_j\rho_j=1$, the term $k$ is a quadratic function of $x_{(k)}$ with a unique minimum at $b_k=\sum_{j\in J}\rho_j\,y^j_{(k)}$. If we forget that the $x_{(k)}$ must be sorted, $E$ is minimal when $x_{(k)}=b_k$ for every $k$. Each $y^j_{(k)}$ increases with $k$ and the weights are nonnegative, so $b_1\le\dots\le b_N$, this choice is allowed, and $X=(b_1,\dots,b_N)$ is a barycenter. The other barycenters are its reorderings, since the minimum of each term is unique. With $y^j_{(k)}=Y^j_{\sigma_{Y^j}(k)}$, this is Equation~\eqref{eq:1d-bar}.
+
+\paragraph{Gaussian distributions.}
+\begin{proof}
+A sketch of the proof uses the fact that the Wasserstein distance between two Gaussian distributions in the space of distributions reduces to the Euclidean distance in the half plane defined by all the possible mean and standard deviation values (see~\cite{dowson1982frechet} for Gaussians in $\mathbb{R}^d$). Therefore,
+\begin{equation}
+  \label{eq:w-gauss}
+  W\big(\mathcal{N}(m_1,\sigma_1^2),\, \mathcal{N}(m_2,\sigma_2^2)\big)^2
+  = (m_1 - m_2)^2 + (\sigma_1 - \sigma_2)^2 .
+\end{equation}
+Minimizing the quantity at Equation~\eqref{eq:w-bar} reduces to minimizing the mean side and the variance side. From this we get that the mean of the barycenter is the barycenter of the means, and the deviation of the barycenter is the barycenter of the deviations. Since the Gaussian distribution is linear in (mean, standard deviation) this is Equation~\eqref{eq:1d-bar} written with quantile functions instead of sorted values.
+The sketch above only compares Gaussians with each other. The quantile function of $\mathcal{N}(m,\sigma^2)$ is $u\mapsto m+\sigma\,q(u)$, with $q$ the one of $\mathcal{N}(0,1)$, so the weighted average of the quantile functions of the exemplars, which is what Equation~\eqref{eq:1d-bar} does with sorted values, is the quantile function of the Gaussian with the averaged mean and standard deviation.
+\end{proof}
+
+\section{Permutation invariance}
+\label{app:perm}
+Proof of Lemma~\ref{lem:perm-invariance}.
+\begin{proof}
+    Since $(Y_{\sigma_2})_{\sigma(i)} = Y_{\sigma_2(\sigma(i))}$, the index change $j=\sigma_1(i)$ gives:
+\begin{align*}
+    W(X_{\sigma_1},Y_{\sigma_2})^2
+    &= \min_{\sigma\in\Sigma_N}\sum_{i \in I}\|X_{\sigma_1(i)}-Y_{\sigma_2\circ\sigma(i)}\|^2\\
+    &= \min_{\sigma\in\Sigma_N}\sum_{j \in I}\|X_j-Y_{\sigma_2\circ\sigma\circ\sigma_1^{-1}(j)}\|^2 .
+\end{align*}
+    The map $\sigma\mapsto\tau=\sigma_2\circ\sigma\circ\sigma_1^{-1}$ is a bijection of $\Sigma_N$ (its inverse is $\tau\mapsto\sigma_2^{-1}\circ\tau\circ\sigma_1$). Minimizing over $\sigma$ or over $\tau$ is the same and the right side is $\min_\tau\sum_j\|X_j-Y_{\tau(j)}\|^2=W(X,Y)^2$. 
+    For the second claim, the minimum is over a finite set so it is attained. $W(X,Y)=0$ iff there is $\tau$ with $X_j=Y_{\tau(j)}$ for all $j$, that is $X=Y_\tau\in[Y]$.
+\end{proof}
+
+\section{Gradient and Hessian of the sliced energy}
+\label{app:grad}
+The loss to minimize is
+\begin{equation*}
+  \widetilde E(X) = \sum_{j\in J} \rho_j\, \widetilde W(X, Y^j)^2
+  = \sum_{j\in J} \rho_j \int_{\theta\in\mathbb{S}^{d-1}}
+    \min_{\sigma\in\Sigma_N} \sum_{i\in I}
+    \big\langle X_i - Y^j_{\sigma(i)},\, \theta \big\rangle^2 \, d\theta .
+\end{equation*}
+over $X$, and its discretization $\widetilde E_k$ is given in Section~\ref{sec:method-sgd}.
+For fixed assignments $\sigma^j_\theta$, the loss first of all is quadratic in $X$, meaning it can be written in the form $X^TQX + c^TX + d$,
+\begin{equation}
+  \begin{aligned}
+    \nabla_{X_i}\widetilde E_k
+    &= 2\sum_{\theta\in\Omega_k}\sum_{j\in J}\rho_j
+       \big(\langle X_i,\theta\rangle-\langle Y^j_{\sigma^j_\theta(i)},\theta\rangle\big)\,\theta \\
+    &= 2\Big( H_k X_i - \sum_{\theta\in\Omega_k}\sum_{j\in J}\rho_j
+       \langle Y^j_{\sigma^j_\theta(i)},\theta\rangle\,\theta \Big),
+  \end{aligned}
+  \qquad \text{where } H_k=\sum_{\theta\in\Omega_k}\theta\theta^\top .
+\end{equation}
+Second, the Hessian is
+\begin{equation}
+  \nabla^2_{X_i}\widetilde E_k = 2H_k,
+  \qquad \nabla^2_{X_i X_{i'}}\widetilde E_k = 0 \ \text{ for } i\neq i'.
+\end{equation}
+
+\section{Non-convexity and convergence}
+\label{app:nonconvex}
+\paragraph{Permutation invariance of the W distance.} Since the Wasserstein distance is permutation invariant (cf. above), for any permutation $\tau\in\Sigma_N$,
+$E(X_\tau) = E(X)$. Hence if the energy function has a minimizer, all its permutations are also minimizers. Between two different permutations there are elements of the set of all possible $X$ values which can have a higher energy, therefore we deduce that the energy function is non convex. For instance, with $|J|=1$, $N=2$ and $Y=(y_1,y_2)$, $y_1\neq y_2$, we have $E(Y)=E(Y_\tau)=0$ for the swap $\tau$, while the midpoint $Z=\big(\tfrac{y_1+y_2}{2},\tfrac{y_1+y_2}{2}\big)$ has $E(Z)=\|y_1-y_2\|^2/2>0$.
+
+
+\paragraph{Non-convexity of the problem (not the sliced one).} Each term of the energy is a
+minimum of convex functions,
+\[
+W(X,Y)^2 = \min_{\sigma\in\Sigma_N} f_\sigma(X),
+\qquad f_\sigma(X) = \sum_{i\in I} \|X_i - Y_{\sigma(i)}\|^2.
+\]
+Working in a quotient space with respect to all the permutations of $[X]$ and considering the one dimensional case, the problem above becomes convex. This is not the case in a general dimension, because we cannot order elements there, and with several exemplars ($|J|\geq2$), not being able to order elements might create local minima that produce a non null energy. We do not study this case further, because it is the unsliced problem and it is costly to compute the $W$ distance.
+
+\paragraph{Non-convexity of the sliced problem.} For a single direction
+$\theta$, the term $W(X_\theta, Y_\theta)^2$ is convex on the cone
+$\mathcal{C}_\theta$ of point clouds whose projections on $\theta$ are sorted
+in a given order. But this order changes with $\theta$, so there is no single ordering of all vectors across the sum, and no single region is
+convex for all the terms of
+$\widetilde E(X) = \sum_j \rho_j \int_\theta W(X_\theta, Y^j_\theta)^2\, d\theta$
+at once. This alone does not prove non-convexity, but the example of the first paragraph does: for almost every $\theta$ the projections of $y_1,y_2$ are distinct while those of $Z$ are tied, so $\widetilde E(Z)>0=\widetilde E(Y)=\widetilde E(Y_\tau)$. The sliced energy function is therefore not convex and the computed barycenter $X^{\infty}$ depends on the initialization $X^{(0)}$, as the authors mention in their paper.
+
+
+\section{Additional texture experiments}
+\label{app:texture}
+The mixture of the checkerboard with the gray image checks the color barycenter. All the colors lie on the gray diagonal of RGB, so every direction sorts the pixels in the same order (or in the reverse one), and the sliced barycenter of the colors is the 1D barycenter of Equation~\eqref{eq:1d-bar}. The darker half of the pixels goes to $(0+1/2)/2=1/4$ and the brighter half to $3/4$. The synthesis has these two gray levels (we read $63$ and $191$ out of $255$ in the saved figure), so the colors of a mixture are right even when the layout is lost.
+
+We kept the final projection of the pixel colors in both models (Section~\ref{sec:method-textures}), while the paper mentions it only for the first-order one. To see what it does, we ran the synthesis with and without it on $128\times128$ crops of three images, and measured the sliced energy $\widetilde E$ between the colors of the result and those of the original (mean over $100$ fixed random directions, sum over the pixels). Table~\ref{tab:color-proj} in the appendix gives the values. Without the projection, $\widetilde E$ goes from at most $0.40$ to between $5.82$ and $138.44$. The paper does not say if its block syntheses use this projection. Our numbers say that without it the colors drift, for the blocks as much as for the first-order model.
+
+A band of $h\times w$ coefficients gives $hw/B^2$ blocks of $B\times B$ coefficients, in dimension $3B^2$. On a $128\times128$ crop, our pyramid has oriented bands of $16\times16$ coefficients at the coarsest scale and a low-pass band of $8\times8$. With $8\times8$ blocks these bands give $4$ points and $1$ point in $\mathbb{R}^{192}$, and the projection on $[Y]$ of Equation~\eqref{eq:proj-def} can only put the blocks of the exemplar back in another order. At coarse scales the block model has fewer points than dimensions, and the projection mostly reorders the blocks of the exemplar. How much of our $8\times8$ result is a copy of the crop, we cannot say from the figure, since we did not measure it.
+
+Last, we changed the pyramid of the first-order model on crops of the bricks and the gravel, with $2$, $3$, $4$ or $5$ scales and $4$ orientations, and with $4$ scales and $2$ or $6$ orientations (Figure~\ref{fig:app-pyramid} in the appendix). No setting gives back the brick layout and the gravel looks the same in all of them. From this visual comparison, the choice of $4$ scales and $4$ orientations made by the paper is not what limits the first-order model.
+
+\section{Additional figures}
+\label{app:figures}
+Figure~\ref{fig:app-repro} shows our reproduction of Figs.~2--3 of the paper and a color transfer example. Figure~\ref{fig:app-sliced-exact} is the comparison of Section~\ref{sec:lim-1} on the three pairs of shapes with $N=600$. Look at the holes of the ring and at the arms of the plus. Figures~\ref{fig:flags} and~\ref{fig:block-size} go with Sections~\ref{sec:lim-1} and~\ref{sec:lim-texture}, Figure~\ref{fig:hb-algorithm} with Section~\ref{sec:hb}, and Figure~\ref{fig:app-pyramid} and Table~\ref{tab:color-proj} with Appendix~\ref{app:texture}.
+
+\begin{figure*}[t]
+    \centering
+    \begin{subfigure}{0.32\textwidth}
+      \includegraphics[width=\linewidth]{figures/fig2.png}
+      \caption{Three-shape barycenters}
+    \end{subfigure}\hfill
+    \begin{subfigure}{0.32\textwidth}
+      \includegraphics[width=\linewidth]{figures/fig3.png}
+      \caption{Projection of the ring shape on the duck shape with the exact projection and with the sliced projection. Both give the duck as a point set, but only $6.5\%$ of the points are sent to the same point of the duck.}
+    \end{subfigure}\hfill
+    \begin{subfigure}{0.32\textwidth}
+      \includegraphics[width=\linewidth]{figures/color_transfer_paysages.png}
+      \caption{Color transfer}
+    \end{subfigure}
+    \caption{Our reproduction of Figs.~2--3 of the paper and a color transfer example}
+    \Description{Three panels. (a) Two triangles of barycenters between three shapes. (b) A circle point cloud and its sliced and exact projections on the duck. (c) Two photos of mountains and a forest and the result of exchanging their colors.}
+    \label{fig:app-repro}
+\end{figure*}
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}{\columnwidth}
+    \includegraphics[width=\linewidth, trim=79 27 63 29, clip]{figures/color_transfer_drapeaux.png}
+    \caption{Pixels in image order}
+  \end{subfigure}
+  \begin{subfigure}{\columnwidth}
+    \includegraphics[width=\linewidth, trim=79 27 63 29, clip]{figures/color_transfer_bruit.png}
+    \caption{Pixels shuffled before the projection}
+  \end{subfigure}
+  \caption{Color transfer between two flags with the sliced projection ($d=3$, $100$ iterations). In each row: source, target, result. Equal colors are tied in every sort, so the order of the pixels decides which pixels take which color.}
+  \Description{Two blocks of two rows. Each row shows the flag of Algeria or Armenia, the other flag, and the first flag recolored with the colors of the second. In the first block the recolored regions are made of horizontal bands of colors, in the second block the same regions are random noise of the same colors. The red crescent of the Algerian flag stays red in both.}
+  \label{fig:flags}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth, trim=14 24 14 12, clip]{figures/exp_taille_blocs.png}
+  \caption{Synthesis of $128\times128$ crops of the bricks and of the red fabric ($5$ rounds) with the first-order model and with blocks of $2\times2$, $4\times4$ and $8\times8$ coefficients. The brick layout starts to come back with $4\times4$ blocks and is closest with $8\times8$ blocks.}
+  \Description{Two rows of five images. Top row: a brick wall, then its syntheses with no blocks and with 2x2 blocks, which are red surfaces with short white horizontal streaks, with 4x4 blocks, which has long horizontal mortar lines and a few vertical marks, and with 8x8 blocks, which has horizontal lines and some vertical joints like the original. Bottom row: a red knitted fabric, then its syntheses with no blocks and 2x2 blocks, which are noisy red, and with 4x4 and 8x8 blocks, which show the regular grid of stitches.}
+  \label{fig:block-size}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{bergen_heeger_algo.png}
+    \caption{The Heeger-Bergen algorithm~\cite{heeger1995pyramid} taken from their official paper}
+    \label{fig:hb-algorithm}
+\end{figure}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\columnwidth, trim=40 45 60 15, clip]{figures/exp_sliced_vs_exact.png}
+  \caption{Sliced (top) and exact (bottom) barycenters of three pairs of shapes with $\rho=(1/2,1/2)$ and $N=600$, the sliced ones with $200$ iterations from $X^{(0)}=Y^1$. The exact barycenters keep the hole of the ring and the arms of the plus, the sliced ones are rounder and put points inside.}
+  \label{fig:app-sliced-exact}
+\end{figure}
+
+\begin{figure*}[h]
+  \centering
+  \includegraphics[width=\textwidth, trim=10 45 10 5, clip]{figures/exp_reglages_pyramide.png}
+  \caption{First-order synthesis ($5$ rounds) of $128\times128$ crops of the bricks (top) and of the gravel (bottom) with $2$ to $5$ scales and $2$ to $6$ orientations in the steerable pyramid. No setting gives back the brick layout.}
+  \Description{Two rows of seven images. The first image of each row is the original, a brick wall on top and gravel below. The six others are syntheses titled with the number of scales and orientations: 2, 3, 4, 5 scales with 4 orientations, then 4 scales with 2 and with 6 orientations. All brick syntheses are red surfaces with short white horizontal streaks and no regular bricks. All gravel syntheses are similar gray and brown granular noise.}
+  \label{fig:app-pyramid}
+\end{figure*}
+
+
+\begin{table}[h]
+  \caption{Sliced energy $\widetilde E$ between the pixel colors of a synthesis and of the original ($128\times128$ crops, $5$ rounds), with and without the final color projection, for the first-order model and the $4\times4$ blocks.}
+  \label{tab:color-proj}
+  \centering
+  \begin{tabular}{lrrrr}
+    \toprule
+     & \multicolumn{2}{c}{First-order} & \multicolumn{2}{c}{Blocks} \\
+    Image & with & without & with & without \\
+    \midrule
+    Bricks & $0.01$ & $57.92$ & $0.01$ & $38.62$ \\
+    Dead leaves & $0.01$ & $5.82$ & $0.01$ & $6.37$ \\
+    Astronaut & $0.17$ & $115.49$ & $0.40$ & $138.44$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\clearpage

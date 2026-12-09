@@ -1,0 +1,60 @@
+\section{Context}
+\label{sec:context}
+
+\paragraph{History.} An important detail to keep in mind is that the paper we are analyzing~\cite{rabin2011wasserstein} was published in 2011 at SSVM, with a preprint in 2010. By that time we did not have Deep Learning methods. It only was introduced two years later, therefore, the problem they are resolving could be tackled primitively and easily with nowadays methods such as ImageNet~\cite{krizhevsky2012imagenet} that was released on 2012.
+
+The evolution of texture synthesis had three main phases:
+\begin{itemize}
+  \item \textbf{The manual building phase (before 2012):} The main work on textures started with description by features produced by convolving with fixed filters, such as the steerable pyramid~\cite{simoncelli1992shiftable}, in addition to the other methods that we will present later.
+  \item \textbf{The Deep Learning phase (from 2012 to 2021):} In this era many methods were introduced. The major improvement was to learn the filters automatically, instead of using fixed filters. The main approaches to neural networks were the image optimization so that the features of a CNN match those of the input textures~\cite{gatys2015texture}. Another approach was to learn to sample with Variational Auto Encoder methods, where the distribution of textures is compressed to a latent Gaussian space while keeping the semantic links between the textures, hence, sampling this Gaussian distribution gives textures that resemble the ones in the learned distribution.
+  \item \textbf{The Diffusion Models era (after 2021):} A statistical framework, significantly more sophisticated than the Variational Auto Encoders, holds the state of the art nowadays~\cite{ho2020denoising, yu2024texgen}.
+\end{itemize}
+
+\paragraph{Heeger-Bergen's method.}\label{sec:hb} Many of the applications proposed by the authors of the paper mention that their method is built upon the Heeger-Bergen's method~\cite{heeger1995pyramid}, therefore, we judge that it's good to know in order to understand the applications part and our implementation of the code and extension.
+
+This method consists of synthesizing a texture using only one input texture $h$. There is what we call the Heeger-Bergen hypothesis, which states that two images are perceived as the same texture if the histograms of their filter responses, at every scale and orientation, are the same. This is not correct in the general case and we will discuss this further in the limitations section of this report.
+
+To be more precise, they compute the features of the input texture using a bank of filters called the Steerable Pyramid. These filters are fixed and precomputed to work on all images, they are built to extract important features such as contours, edges, etc. They decompose each image into several bands $\ell \in L$ at several scales and orientations (a band is equivalent to the result of a convolution of a kernel on an image in CNNs) as the following:
+\begin{equation}
+  \label{eq:hb-conv}
+  \langle f, \psi_{\ell,n} \rangle = (f \star \psi_\ell)(n),
+\end{equation}
+where $\psi_\ell$ is the kernel if we reason in terms of CNNs, and the set of convolution results at all $n$ values gives the feature image after applying one layer of a CNN.
+
+The coefficients of the bands are translated into histograms, notice here we no longer have information about locations, to Heeger, positional information is not that relevant as long as the distribution of the feature values match. After computing these histograms, the algorithm tries to build a texture that is as close as possible to this histogram starting from a white noise image $f^{(0)}$, it repeats the following steps (Figure~\ref{fig:hb-algorithm} in the appendix):
+\begin{enumerate}
+  \item decompose the current image $f^{(k)}$ into its bands;
+  \item in each band, project the distribution of the obtained features on the space of distributions $h$, that is, on the set $[h]$ of all the reorderings of the coefficients of $h$ (defined in Section~\ref{sec:bg-wasserstein}). In the discrete case, this reduces to replacing the coefficients by those of $h$, reordered so that they keep the same ranks (the 1D minimal Wasserstein distance which is a sorting as shown in Equation~\eqref{eq:1d});
+  \item reconstruct an image from the modified bands as the following
+  \begin{equation}
+    \label{eq:hb-recon}
+    \tilde f^{(k)} = \sum_{\ell \in L} \sum_{n} c^{(k)}_{\ell,n}\, \psi_{\ell,n},
+  \end{equation}
+  \item match the histogram of its pixel values with that of $h$, this is the same as step 2, it's a 1D minimal Wasserstein distance problem which reduces to sorting. By this way we get $f^{(k+1)}$.
+\end{enumerate}
+
+The limitations of the Heeger-Bergen method are:
+\begin{itemize}
+  \item First, it synthesizes only from one input image and does not mix the distributions of several textures.
+  \item Second, it doesn't support colored images as the latter require working with 3D optimal transport. So in order to deal with higher dimension images with the Heeger-Bergen algorithm one has to apply dimensionality reduction methods such as PCA to the color channels, and this only cancels the linear correlation between the colors.
+\end{itemize}
+
+The paper~\cite{rabin2011wasserstein} came to resolve these two limitations as the following:
+\begin{itemize}
+  \item Solve the multitude of textures problem by introducing the Wasserstein Barycenter, which allows to combine an ensemble of distributions in a way to produce textures resembling many others, not only one.
+  \item Solve the dimensionality problem by introducing the Sliced Wasserstein Projection, using Heeger-Bergen as base brick.
+\end{itemize}
+
+\subsection{Texture synthesis}
+Texture synthesis is a vast field of computer vision, where we are interested in generating a texture $X$ that resembles a list of given textures $(Y_n)_{n=1}^{N}$, in most cases $N=1$.
+
+Several methods can be employed to tackle this problem. At the time of the release of the paper, three main families existed:
+\begin{itemize}
+  \item \textbf{Recopy:} copy pixels or patches from the given textures $Y_n$ while keeping neighborhoods coherent~\cite{efros1999texture, efros2001quilting}. These methods give the best synthesis quality, but often copy large blocks of the input and offer little control over the synthesis, and copying pixel by pixel is slow~\cite{wei2000fast}.
+  \item \textbf{Procedural:} build the texture from a parametric model, as a function of Gaussian noise~\cite{perlin1985image}. These methods require a building for each texture manually the mathematical function that produces it. However they are popular in image synthesis as they are cheap to compute.
+  \item \textbf{Statistical:} The paper we are analysing falls in this category, as a matter of fact, one of its contributions is giving a general framework to these methods, where we can find several texture methods as particular cases of the framework they provided. Instead of working with pixel values, we work with the distribution of pixel values, therefore we lose the spatial information which is one of its main limitations, as it gives poor results for structured textures like a brick wall. The paper shows this failure on a brick wall in its Fig.~6(b)~\cite{rabin2011wasserstein}, and our own syntheses of a brick texture (with 5 synthesis rounds) also lose the brick structure (first row of Figure~\ref{fig:limit-cases}). We will present later in Section~\ref{sec:method-textures} how the authors engineer the problem to avoid this caveat, and we also discuss this in the limitations Section~\ref{sec:limitations} much further.
+\end{itemize}
+
+\paragraph{Texture mixing.} The texture mixing problem consists in synthesizing a new texture from a collection of exemplars, combining their colors and texture attributes in a meaningful way~\cite{rabin2011wasserstein}. A naive approach would be to average pixel by pixel, $tY_1 + (1-t)Y_2$, but the result would look like a superposition of two textures. Instead of combining pixels, we can combine information from the same quantile of pixel values (or filter responses). The 1D Wasserstein barycenter (Equation~\eqref{eq:1d-bar} in Section~\ref{sec:method-sgd}) does exactly this. Before this article, Heeger and Bergen~\cite{heeger1995pyramid} and Bar-Joseph et al.~\cite{joseph2001bar} mixed textures by combining multiscale wavelet coefficients. Patch methods mixed patches of examples, thus producing non-homogeneous textures~\cite{efros2001quilting, kwatra2003graphcut, hertzmann2001analogies}. Finally, texture metamorphosis methods performed a transformation between corresponding texture features~\cite{liu2002metamorphosis, tonietto2005texton, tal1999morphing}. Matusik et al. extended these latter methods to convex texture combinations by deforming patches and averaging 1D histograms~\cite{matusik2005textureDesign}.
+
+\paragraph{Optimal transport in imaging.} Before the paper, optimal transport was mostly used in imaging as a distance between histograms of features~\cite{rubner2000mov}, but it was also used through the transport map, for instance for color transfer~\cite{pitie2007colorGrad}. Barycenters in the Wasserstein space were analysed at the same time and independently by Agueh and Carlier~\cite{agueh2011barycenters}. They showed the existence of a solution and a dual formulation for continuous distributions.

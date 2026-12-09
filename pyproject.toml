@@ -1,7 +1,7 @@
 [project]
 name = "wasserstein-bary"
 version = "0.1.0"
-description = "Add your description here"
+description = "Implementation of 'Wasserstein Barycenter and its Application to Texture Mixing' (Rabin et al., SSVM 2011)"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

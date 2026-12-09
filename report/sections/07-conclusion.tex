@@ -1,0 +1,13 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+The paper of Rabin et al.~\cite{rabin2011wasserstein} gives a simple and fast way to average distributions: it replaces the Wasserstein barycenter, which is too costly to compute, by a sliced barycenter that only needs to sort 1D projections. Built on the method of Heeger and Bergen~\cite{heeger1995pyramid}, this gives a framework that can synthesize color textures and mix several of them.
+
+We implemented the method from scratch and reproduced the main figures of the paper. We then tested it beyond the examples it shows, and found three main limitations:
+\begin{itemize}
+  \item \textbf{The optimizer:} the results depend on choices the paper does not give, such as the set of directions and the step size, and on the initialization, even on the order of the points.
+  \item \textbf{The texture model:} the first-order model works on random textures but loses every regular layout, such as bricks or a checkerboard. Blocks help only partly, and at a cost.
+  \item \textbf{The barycenter:} on our examples, it gives almost the same result as the synthesis of the pixel average, a much cheaper baseline, and mainly improves the contrast.
+\end{itemize}
+
+The idea of the paper has nevertheless been very influential. Bonneel et al.~\cite{bonneel2015sliced} studied the sliced barycenter further and compared it with a Radon barycenter, and Heitz et al.~\cite{heitz2021sliced} used the sliced Wasserstein distance as a loss for neural texture synthesis, replacing the fixed filters of the steerable pyramid by learned features~\cite{gatys2015texture}. A promising direction is to combine the transport-based mixing of the paper with such learned features, which capture the spatial structure that the first-order model loses.

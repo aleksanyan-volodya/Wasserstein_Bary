@@ -1,0 +1,31 @@
+\section{Limitations}
+\label{sec:limitations}
+
+\subsection{What the optimizer does not guarantee}
+\label{sec:lim-1}
+
+\paragraph{Sliced versus exact barycenter.}
+The sliced distance is extremely fragile to many textures, notably, ones that contain patters that has a genus > 0, the exact barycenter keeps the hole of the ring, while the sliced one fills it (Figure~\ref{fig:app-sliced-exact} in the appendix).
+
+\paragraph{Dependence on the initialization.}
+The paper notes that the result depends on $X^{(0)}$, without more analysis. We found that it can even depend on the order of the points, which means nothing for a distribution. In a color transfer between two flags (Figure~\ref{fig:flags} in the appendix), many pixels have the same color, so the sort cannot decide between them and keeps their order in the array. Pixels in image order give horizontal bands, shuffled pixels give noise, and both are correct answers. The exact projection has the same issue: when points are equal, it is not unique.
+
+\subsection{What the texture model cannot represent}
+\label{sec:lim-texture}
+
+The first-order model keeps the distribution of the coefficients of each band but forgets where their location, just like in the Fourier transform, which is a bit what is happening here. To see what it can represent, we synthesized five pairs of images (Figure~\ref{fig:limit-cases}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth, trim=86 77 69 67, clip]{figures/cas_limites.png}
+  \caption{First-order synthesis of five pairs of images ($5$ rounds). In each row: image A, synthesis of A, synthesis of the barycenter with $\rho=(1/2,1/2)$, synthesis of B, image B. The gravel, the fabrics and the noise are reproduced, the bricks, the photos, the checkerboard and the tiles are not.}
+  \label{fig:limit-cases}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Random textures work:} the gravel, the fabrics and the noise are reproduced, and the red and blue fabrics mix into a purple fabric.
+  \item \textbf{Regular layouts are lost:} the bricks become horizontal streaks, the tiles a blurry surface, and the photos colored blobs.
+  \item \textbf{The checkerboard} becomes irregular black and white regions, although its synthesis matches the same histograms. This is a simple counter-example to the Heeger-Bergen hypothesis of Section~\ref{sec:hb}.
+\end{itemize}
+
+The paper's answer to this problem is the blocks of the higher-order model, with a size of $4\times4$ that it does not discuss. We compared several block sizes on the bricks and the fabric (Figure~\ref{fig:block-size} in the appendix). Small blocks bring nothing, $4\times4$ blocks recover the mortar lines and the stitches of the fabric, and larger blocks get closer to the original bricks. But larger blocks are costly, and at coarse scales they leave too few points for their dimension, so the synthesis tends to copy the exemplar (Appendix~\ref{app:texture}).
