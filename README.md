@@ -8,7 +8,7 @@ In this README file we will talk briefly about what their paper is about, for mo
 - to obtain figures `uv run python -m fig_gen.fig1` (idem for `fig2`, `fig3`, `color_transfer`, `fig4`, `fig5`, `cas_limites`, `fig7`)
 - for our extra experiments `uv run python -m experiences.n_directions` (idem for `sliced_vs_exact`, `mix_images_vs_modeles`, `taille_blocs`, `projection_couleurs`, `reglages_pyramide`)
 
-The `figures/` folder is empty now, but every script for figures save its image in it. The point clouds ones take a few seconds, the texture ones take a few minutes (fig4, fig5 and fig7 around 5-10min each).
+The `figures/` folder is empty, and every script for figures save its image in it. The point clouds ones take a few seconds, the texture ones take a few minutes (fig4, fig5 and fig7 around 5-10min each).
 
 ## Some context
 The paper doesn't come with any code or github repo, so everything here was written from the paper only and from scratch (except the pyramid, see below).
@@ -19,17 +19,6 @@ The paper is about texture synthesis and their method belongs to the **statistic
   - Higher Order Statistical Mixing (section 4.3)
 
 Some parameters are not given in the paper (like number of directions per step, number of iterations, how the 4x4 blocks are cut...). Our choices are written in the comments of the code and discussed in the report.
-
-\section{Our implementation and reproduction}
-\label{sec:experiments}
-\label{sec:exp-implementation}
-
-The authors did not provide any code, so we implemented the point cloud methods of the paper (Sections~2 and~3 of~\cite{rabin2011wasserstein}) from scratch in Python, and used them to reproduce Figs.~1-3, color transfer and texture mixing (Section~4 of the paper). The code is available at \url{https://github.com/aleksanyan-volodya/Wasserstein_Bary/tree/v2}.
-\begin{itemize}
-  \item SGD and the projector.
-  \item \textbf{Exact references:} the exact distance and projection that use the standard Wasserstein distance are computed with \texttt{linear\_sum\_assignment} of \texttt{scipy} instead of the linear program of the paper.
-  \item \textbf{Steerable pyramid:} we used the library \texttt{pyrtools}~\cite{simoncelli2026pyrtools}, which implements the pyramid used by the paper~\cite{simoncelli1992shiftable}.
-\end{itemize}
 
 ## The code structure
 - `wasserstein.py` : the maths of the paper, W2, sliced W2, barycenters with the SGD, projections (sections 2 and 3)
