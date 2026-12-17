@@ -1,0 +1,74 @@
+\documentclass[xcolor=svgnames,t]{beamer}
+\usepackage[english]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{pgfplots}
+\usepackage{mathtools,amssymb}
+\usepackage{tikz}
+\setlength{\marginparwidth}{2cm}
+\usepackage{todonotes}
+\usepackage{xcolor}
+\pgfplotsset{compat=1.7}
+\pgfmathdeclarefunction{gauss}{2}{\pgfmathparse{1/(#2*sqrt(2*pi))*exp(-((x-#1)^2)/(2*#2^2))}%
+}
+
+\usepackage{lmodern}
+\usepackage{tgpagella} % TeX Gyre Pagella (pdflatex-compatible, no fontspec needed)
+\usepackage{graphicx,booktabs,amsmath,csquotes,tikz,multicol}
+% Missing image -> show a placeholder (and a warning) instead of breaking the build
+\let\origincludegraphics\includegraphics
+\renewcommand{\includegraphics}[2][]{%
+  \IfFileExists{#2}{\origincludegraphics[#1]{#2}}{%
+    \PackageWarning{main}{Image `#2' not found, using placeholder}%
+    \origincludegraphics[#1]{example-image}}}
+% Use biblatex (APA) if installed; otherwise fall back to natbib + BibTeX
+\IfFileExists{biblatex.sty}{%
+  \usepackage[backend=biber,style=apa,sorting=nyt]{biblatex}
+  \addbibresource{main.bib}
+  \newcommand{\printrefs}{\printbibliography[heading=none]}
+}{%
+  \usepackage[round]{natbib}
+  \newcommand{\textcite}{\citet}
+  \newcommand{\printrefs}{\bibliographystyle{apalike}\bibliography{main}}
+}
+
+
+
+\definecolor{ipbgreen}{RGB}{166,204,59}
+\definecolor{ipbbrown}{RGB}{153,80,42}
+\definecolor{estigred}{RGB}{150,0,24}
+\usetheme{Rochester}
+\useoutertheme{infolines}
+\setbeamertemplate{frametitle}[default] % Rochester draws titles in its headline, which infolines replaces -> titles were invisible
+\usecolortheme[named=estigred]{structure}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+
+\title[Texture Mixing]{Wasserstein Barycenters for Texture Mixing}
+\subtitle{Project on Rabin et al. (SSVM 2011), Geometric Data Analysis}
+\author{Volodya Aleksanyan\inst{1} \and Oualid Chabane\inst{2}}
+\institute{\inst{1}Université Paris-Saclay, M2 Mathématiques et IA \and \inst{2}ENS Paris-Saclay, Master MVA}
+
+%\titlegraphic{\includegraphics[height=1.6cm]{resources/estig.png}} % we should uncomment when/if we add saclay logo
+\date{Orsay, \the\year}
+
+\begin{document}
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Outline}
+  \small
+  \tableofcontents[hideallsubsections]
+\end{frame}
+
+\input{slides/content}
+
+\begin{frame}[allowframebreaks]{References}
+  \nocite{*}
+  \printrefs
+\end{frame}
+
+\appendix
+\input{slides/appendix}
+\end{document}

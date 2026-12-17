@@ -1,0 +1,316 @@
+\section{Context}
+\begin{frame}[c]{Context}
+    \centering
+    \textbf{\Large Context}
+\end{frame}
+
+\begin{frame}[c]{Context}
+\centering The paper treats the subject of texture synthesis. \\ 
+\textbf{What is it?}
+
+% \todo{add the cat picture form the course and generate a custom one using that cnn's trick}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.3\linewidth]{figures/cat.png}
+    \raisebox{0.1\linewidth}{\textbf{+}}
+    \includegraphics[width=0.3\linewidth]{figures/style_10_machine.png}
+    \raisebox{0.1\linewidth}{\textbf{=}}
+    \includegraphics[width=0.3\linewidth]{figures/result_10_machine.png}
+    \caption{An example of texture synthesis using CNN kernels}
+\end{figure}
+
+\textbf{Texture synthesis and mixing} is the art of mixing textures is the art of generating an image from an exemplar image\textbf{/(s)} while preserving its visual structure without obvious seams or repetition.
+    
+\end{frame}
+
+\begin{frame}{Context}
+Several methods and several types of methods existed before this paper, for example: 
+\begin{enumerate}
+    \item Texture synthesis by recopy
+    \item \structure{Statistics and optimal transport:}
+    \begin{itemize}
+        \item Heeger-Bergen (1995): start from noise and match 1D histograms of wavelet coefficients.
+        \item Matusik et al. (2005): mix textures by warping patches and averaging 1D histograms.
+        \item Their method
+    \end{itemize}
+\end{enumerate}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.21\textwidth]{figures/steerable_filters_heeger_bergen_1995.png}
+    \includegraphics[width=0.34\textwidth]{figures/volcano_with_labels.png}
+    \caption{\footnotesize Left: from Heeger \& Bergen, SIGGRAPH 1995. Right: from Lefebvre \& Hoppe, ACM TOG 2005.}
+\end{figure}
+\end{frame}
+
+% \begin{frame}{Context}
+%1 . some slides about what texture synthesis is
+%2. then some history and how it was done, how the texture mixing was done...
+%3. present the purpos of this paper: the purpos of paper is to propose a way to average distributions in the Wasserstein space, (a new way to compute the barycenter of distributions
+
+%It might have applications in computer vision, texture sythesis and mixing
+
+%this is an interesting pararph frmo the paper.. "texture is characterized by the distribution of the response to a multiscale oriented filter bank. This leads to a simple way to navigate over a convex domain of color textures"
+
+
+% \begin{figure}[ht]
+% \centering
+
+% \begin{tikzpicture}
+% \begin{axis}[no markers, domain=0:10, samples=100,
+% axis lines*=left, xlabel=axis $x$, ylabel=axis $y$,
+% height=4cm, width=6cm,
+% xticklabels={}, ytick=\empty,
+% enlargelimits=false, clip=false, axis on top,
+% grid = major]
+% \addplot [fill=blue!20, draw=none, domain=-4:4] {gauss(0,0.5)} \closedcycle;
+% % \addplot [fill=blue!20, draw=none, domain=-1:7] {gauss(3,1)} \closedcycle;
+% % \addplot [fill=blue!20, draw=none, domain=-1:7] {gauss(3,1)} \closedcycle;
+
+% \addplot [fill=yellow!20, draw=none, domain=1:9] {gauss(5,1.25)} \closedcycle;
+
+% % \addplot [fill=blue!20, draw=none, domain=-1:7] {gauss(3,1)} \closedcycle;
+% % \addplot [fill=blue!20, draw=none, domain=-1:7] {gauss(3,1)} \closedcycle;
+% \addplot [fill=red!20, draw=none, domain=6:14] {gauss(10,2)} \closedcycle;
+% \end{axis}
+% \end{tikzpicture}
+
+% \bigskip
+
+% \begin{tikzpicture}
+% \begin{axis}[no markers, domain=0:10, samples=100,
+% axis lines*=left, xlabel=axis $x$, ylabel=axis $y$,
+% height=4cm, width=6cm,
+% xticklabels={}, ytick=\empty,
+% enlargelimits=false, clip=false, axis on top,
+% grid = major]
+
+% \addplot [fill=blue!20, draw=none, domain=-4:4] {gauss(0,0.5)} \closedcycle;
+
+% \addplot [fill=red!20, draw=none, domain=6:14] {gauss(10,2)} \closedcycle;
+
+% \addplot [fill=yellow!20, draw=none, domain=-4:14] {0.5 * gauss(0,.5) + 0.5 * gauss(10,2)} \closedcycle;
+
+% \end{axis}
+% \end{tikzpicture}
+
+% \caption{Figure showing the difference between Wasserstein averaging and Euclidean averaging of two proba distributions}
+% \end{figure}
+
+% \end{frame}
+
+\section{Contribution}
+\begin{frame}[c]{Contribution}
+    \centering
+    \textbf{\Large Contribution}
+\end{frame}
+
+\begin{frame}{Contribution}
+    \structure{Limitation of previous methods:} they only deal with \textbf{1D} projections of higher order distributions, so they lose cross dimensional information.
+
+    \vspace{5mm}
+    \structure{This paper:} averages whole distributions in \textbf{any dimension}, using\\
+    \centering 
+    \textbf{Wasserstein barycenter}! \\
+    Also other important contributions is \textbf{How to compute this Barycenter?}
+    \begin{figure}
+        \includegraphics[width=0.45\linewidth]{figures/fig2.png}
+        \caption{Wasserstein interpolations between 3 different point clouds, naturally showing the Wasserstein Barcycenter with uniform weights}
+    \end{figure}
+\end{frame}
+
+\section{Method}
+\begin{frame}[c]{Method}
+    \centering 
+    \textbf{\Large Method}
+\end{frame}
+
+\begin{frame}[c]{Method}
+    \centering
+    \structure{1. Filter} each texture to get its distributions, then \structure{2. average} them.
+
+    \begin{tikzpicture}
+    \begin{axis}[samples=100, width=\textwidth, height=3.6cm,
+    xmin=-4, xmax=15, ymin=0, ymax=1.35, clip=false,
+    axis y line=none, axis x line=bottom, xtick=\empty,
+    xlabel={coefficient value (one band)}]
+    \addplot [blue, thick, fill=blue!20, domain=-3:3] {exp(-(x^2)/1.28)/0.8};
+    \addplot [orange, thick, fill=orange!30, domain=1.5:8.5] {exp(-((x-5)^2)/2)};
+    \addplot [red, thick, fill=red!20, domain=6:14] {exp(-((x-10)^2)/2.88)/1.2};
+    \node[above] at (axis cs:0,1.35) {\includegraphics[height=1.2cm]{figures/texture1.png} \raisebox{5mm}{$\ast$} \includegraphics[height=1.2cm]{figures/steerable_filters_heeger_bergen_1995.png}};
+    \node[above] at (axis cs:5,1.1) {\textbf{Barycenter}};
+    \node[above] at (axis cs:10,1.35) {\includegraphics[height=1.2cm]{figures/texture2.png} \raisebox{5mm}{$\ast$} \includegraphics[height=1.2cm]{figures/steerable_filters_heeger_bergen_1995.png}};
+    \end{axis}
+    \end{tikzpicture}
+
+    \footnote{Gaussian plots from https://tex.stackexchange.com/questions/352933/drawing-a-normal-distribution-graph}
+\end{frame}
+
+
+
+\newcommand{\pximg}[5]{
+  \fill[#3] (#1,#2) rectangle ++(0.25,0.25);
+  \fill[#4] (#1,#2) ++(0.25,0) rectangle ++(0.25,0.25);
+  \fill[#5] (#1,#2) ++(0.5,0) rectangle ++(0.25,0.25);
+  \draw (#1,#2) rectangle ++(0.75,0.25);
+}
+
+\begin{frame}{Method}
+    \structure{Step 3 in detail:} project the noise $X$ onto the barycenter $Y$.
+    \begin{enumerate}
+        \item Sort the pixels of $X$ and the values of $Y$.
+        \item Give the $k$-th smallest pixel of $X$ the $k$-th smallest value of $Y$.
+        \item In color: do 1 and 2 along a random direction, move $X$ a little, and repeat with new directions.
+    \end{enumerate}
+    \begin{figure}
+    \centering
+    \begin{tikzpicture}[scale=0.95]
+
+    \draw[->] (-1.5,-0.5) -- (-0.4,-0.5) node[right] {\scriptsize $x_1$};
+    \draw[->] (-1.5,-0.5) -- (-0.8,0.1) node[above right] {\scriptsize $x_2$};
+    \draw[->] (-1.5,-0.5) -- (-1.5,0.6) node[above] {\scriptsize $x_3$};
+
+    \fill[gray!15] (0,0) -- (6,0) -- (7.5,2.5) -- (1.5,2.5) -- cycle;
+    \draw (0,0) -- (6,0) -- (7.5,2.5) -- (1.5,2.5) -- cycle;
+    \node at (3.75,-0.35) {\scriptsize images with the same mean gray level as $Y$};
+
+    \draw[blue,dashed] (1.2,3.7) -- (1.2,0.85);
+    \draw (1.2,1.05) -- (1.35,1.05) -- (1.35,0.85);
+    \draw[blue,dashed] (1.2,0.85) -- (2.45,0.62);
+    \draw[->,thick,blue] (1.4,3.7) -- (2.75,0.78);
+
+    \pximg{5.175}{1.125}{black}{gray!60}{white}
+    \pximg{4.275}{1.775}{gray!60}{black}{white}
+    \pximg{2.475}{1.775}{gray!60}{white}{black}
+    \pximg{1.575}{1.125}{white}{gray!60}{black}
+    \pximg{2.475}{0.475}{white}{black}{gray!60}
+    \pximg{4.275}{0.475}{black}{white}{gray!60}
+
+    \node at (6.3,1.25) {$Y$};
+
+    \pximg{0.825}{3.7}{gray!15}{gray!90}{gray!45}
+    \node[blue] at (1.2,4.25) {$X$};
+    \node[blue] at (3.3,2.9) {\scriptsize $\mathrm{Proj}_{[Y]}(X)$};
+
+    \end{tikzpicture}
+    \caption{The $6$ reorderings of a $3$-pixel image $Y$. They all have the same mean gray level, so they lie in one plane. The projection seems non-orthogonal because we visualize it in a Euclidean space, but the projector is orthogonal in the Wasserstein distance.}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{Method: from exact to sliced}
+    \structure{Exact barycenter:} a linear program with $N^{|J|}$ unknowns.
+    \begin{itemize}
+        \item $N$ points per cloud, $|J|$ textures.
+        \item 3 textures of $128\times128$ pixels: about $4\times10^{12}$ unknowns. \textbf{Impossible!}
+    \end{itemize}
+    \vfill
+    \structure{Idea:} in 1D, optimal transport is just sorting, in $O(N\log N)$.
+    \[ \widetilde W(X,Y)^2=\int_{\|\theta\|=1} W(X_\theta,Y_\theta)^2\,d\theta \]
+    \structure{Sliced barycenter:}
+    \[ \min_X \sum_j \rho_j\,\widetilde W(X,Y^j)^2 \]
+    Solved by gradient descent, at each step, pick random directions, sort, move the points.
+\end{frame}
+
+\section{Other contributions}
+\begin{frame}{Other contributions}
+    \begin{itemize}
+        \item \structure{Sliced projection:} the same descent with one target $Y$, started from $X$. It gives $X$ the distribution of $Y$ and stays close to $X$.
+    \end{itemize}
+    \begin{center}
+        \includegraphics[width=0.78\textwidth,trim=81 126 65 31,clip]{figures/color_transfer_paysages.png}
+
+        {\footnotesize Our color transfer: source, target, result}
+    \end{center}
+    \begin{itemize}
+        \item \structure{Texture mixing:} start from noise, then repeatedly project each band of steerable pyramid and the colors, on their barycenter
+        \item \structure{Blocks:} use $4\times4$ blocks of coefficients to keep some spatial structure %mettre la ref dans la biblio  \textcite{portilla2000parametric}.
+    \end{itemize}
+\end{frame}
+
+
+\section{Critical points}
+\begin{frame}{Critical points}
+    \begin{enumerate}
+        \item \structure{Different textures with same histograms:} Checkboards' histogram matches the synthesized one, but can clearly see the difference 
+        \item \structure{The order of the points matters:} a distribution has no order, so texture mixing is not ideal in this case.
+    \end{enumerate}
+    \vfill
+    \begin{columns}[b]
+        \begin{column}{0.42\textwidth}
+            \centering
+            \includegraphics[height=1.95cm,trim=90 194 419 430.5,clip]{figures/cas_limites.png}
+
+            {\footnotesize Point 1: original, synthesis\strut}
+        \end{column}
+        \begin{column}{0.54\textwidth}
+            \centering
+            \includegraphics[height=1.15cm,trim=81 126 242 31,clip]{figures/color_transfer_drapeaux.png}
+
+            {\footnotesize Point 2: source, target\strut}
+
+            \vspace{1mm}
+            \includegraphics[height=1.15cm,trim=435 126 65 31,clip]{figures/color_transfer_drapeaux.png}\hspace{4.7mm}%
+            \includegraphics[height=1.15cm,trim=435 126 65 31,clip]{figures/color_transfer_bruit.png}
+
+            {\footnotesize Results: pixels in image order/shuffled\strut}
+        \end{column}
+    \end{columns}
+    \vfill
+\end{frame}
+
+
+\section{Our extensions}
+\begin{frame}{Extension 1: which direction to take}
+    \begin{itemize}
+        \item \structure{What was tried:} Random directions instead of orthonormal basis.
+        \item \structure{Observed:} with exactly $d$ random directions the energy explodes.
+        \item \structure{Reason:} $H=\sum_\theta \theta\theta^\top$ inversion, which is often singular.
+    \end{itemize}
+
+    \vfill
+    \centering
+    \includegraphics[width=0.78\textwidth,trim=363 14 14 12,clip]{figures/exp_n_directions.png}
+    \vfill
+    
+\end{frame}
+
+\begin{frame}{Extension 2: block sizes}
+    \begin{itemize}
+        \item \structure{What was tried:} blocks of $2\times2$,$4\times4$,$8\times8$.
+        \item \structure{Observed:} $2\times2$ blocks do not help, $4\times4$ give back horizontal lines, $8\times8$ is the closest one.
+        \item \structure{Cavea:} $8\times8$ blocks have very few points, so the synthesis may just copy the original. 
+    \end{itemize}
+
+    \vfill
+    \centering
+    \includegraphics[width=\textwidth, clip, trim=12 200 12 10]{figures/exp_taille_blocs.png}
+    \vfill
+    
+\end{frame}
+
+
+
+\section{Conclusion}
+\begin{frame}{What we learnt ?}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \structure{Oualid}
+            \begin{itemize}
+                \item {[1 point]}
+                \item {[2 point]}
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \structure{Volodya}
+            \begin{itemize}
+                \item {[1 point]}
+                \item {[2 point]}
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+\section{annexe}
+\begin{frame}{annexe}
+\end{frame}

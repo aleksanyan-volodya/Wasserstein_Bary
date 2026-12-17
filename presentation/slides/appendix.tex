@@ -1,0 +1,56 @@
+\section{Appendix}
+
+
+\begin{frame}{Non convexity of the energy}
+    Let's take $y_1$ and $y_2$, with $y_1 \neq y_2$
+
+    \begin{itemize}
+        \item $X = (y_1, y_2)$ and $X = (y_2, y_1)$ are the same cloud: energy $0$.
+        \item The barycenter $Z$ puts both points at $\frac{y_1+y_2}{2}$, and
+        \[ E(Z) = \tfrac{1}{2}\|y_1 - y_2\|^2 > 0 \]
+    \end{itemize}
+    A convex energy would have given $E(Z) \le 0$.
+\end{frame}
+
+
+
+
+
+\begin{frame}{Sliced and exact barycenters}
+    \centering
+    \includegraphics[height=6cm,trim=48 50 67 29,clip]{figures/exp_sliced_vs_exact.png}
+
+    \vspace{3mm}
+    \raggedright
+    The exact barycenter keeps the hole of the ring, the sliced one fills it.
+\end{frame}
+
+
+\begin{frame}{Sliced and exact projections}
+    \centering
+    \includegraphics[width=\textwidth,trim=80 34 65 36,clip]{figures/fig3.png}
+
+    {\footnotesize Ring, sliced projection, exact projection (color: where each point comes from)}
+
+    \vspace{4mm}
+    \raggedright
+    Both give the duck, but only $6.5\%$ of the points go to the same place.
+\end{frame}
+
+
+\begin{frame}{model without blocks}
+    \centering
+    \includegraphics[height=6.9cm,trim=86 77 69 67,clip]{figures/cas_limites.png}
+
+    {\footnotesize Texture A, synthesis of A, 50/50 mixture, synthesis of B, texture B}
+\end{frame}
+
+
+\begin{frame}{Can a better pyramid save the bricks}
+    \centering
+    \includegraphics[width=\textwidth,trim=10 45 10 5,clip]{figures/exp_reglages_pyramide.png}
+
+    \vspace{4mm}
+    \raggedright
+    with 2--5 scales and 2--6 orientations, the bricks never come back.
+\end{frame}
