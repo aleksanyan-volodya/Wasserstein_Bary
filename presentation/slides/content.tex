@@ -156,12 +156,7 @@ Several methods and several types of methods existed before this paper, for exam
 }
 
 \begin{frame}{Method}
-    \structure{Step 3 in detail:} project the noise $X$ onto the barycenter $Y$.
-    \begin{enumerate}
-        \item Sort the pixels of $X$ and the values of $Y$.
-        \item Give the $k$-th smallest pixel of $X$ the $k$-th smallest value of $Y$.
-        \item In color: do 1 and 2 along a random direction, move $X$ a little, and repeat with new directions.
-    \end{enumerate}
+    \structure{Step 3:} Start with noise $X$ then project it into the previously computed barycenter $Y$.
     \begin{figure}
     \centering
     \begin{tikzpicture}[scale=0.95]
@@ -193,43 +188,42 @@ Several methods and several types of methods existed before this paper, for exam
     \node[blue] at (3.3,2.9) {\scriptsize $\mathrm{Proj}_{[Y]}(X)$};
 
     \end{tikzpicture}
-    \caption{The $6$ reorderings of a $3$-pixel image $Y$. They all have the same mean gray level, so they lie in one plane. The projection seems non-orthogonal because we visualize it in a Euclidean space, but the projector is orthogonal in the Wasserstein distance.}
+    \caption{The $6$ reorderings of a $3$-pixel image $Y$.so they lie in one plane. The projection seems non-orthogonal because we visualize it in a Euclidean space, but the projector is orthogonal in the Wasserstein distance.}
     \end{figure}
 \end{frame}
 
-\begin{frame}{Method: from exact to sliced}
-    \structure{Exact barycenter:} a linear program with $N^{|J|}$ unknowns.
-    \begin{itemize}
-        \item $N$ points per cloud, $|J|$ textures.
-        \item 3 textures of $128\times128$ pixels: about $4\times10^{12}$ unknowns. \textbf{Impossible!}
-    \end{itemize}
-    \vfill
-    \structure{Idea:} in 1D, optimal transport is just sorting, in $O(N\log N)$.
-    \[ \widetilde W(X,Y)^2=\int_{\|\theta\|=1} W(X_\theta,Y_\theta)^2\,d\theta \]
-    \structure{Sliced barycenter:}
-    \[ \min_X \sum_j \rho_j\,\widetilde W(X,Y^j)^2 \]
-    Solved by gradient descent, at each step, pick random directions, sort, move the points.
-\end{frame}
-
-\section{Other contributions}
-\begin{frame}{Other contributions}
-    \begin{itemize}
-        \item \structure{Sliced projection:} the same descent with one target $Y$, started from $X$. It gives $X$ the distribution of $Y$ and stays close to $X$.
-    \end{itemize}
+\begin{frame}{Method: projection}
+    \structure{Projection:} $[Y]$ = all reorderings of $Y$ (same distribution).
+    \[ \mathrm{Proj}_{[Y]}(X)_i = Y_{\sigma^\star(i)}, \qquad \sigma^\star = \text{optimal permutation of } W_2 \]
     \begin{center}
-        \includegraphics[width=0.78\textwidth,trim=81 126 65 31,clip]{figures/color_transfer_paysages.png}
-
-        {\footnotesize Our color transfer: source, target, result}
+        Same problem as before... hard to compute in $\mathbb{R}^d$ \;$\xrightarrow{\text{slice}}$\; 1D: just sort, $O(N\log N)$
     \end{center}
-    \begin{itemize}
-        \item \structure{Texture mixing:} start from noise, then repeatedly project each band of steerable pyramid and the colors, on their barycenter
-        \item \structure{Blocks:} use $4\times4$ blocks of coefficients to keep some spatial structure %mettre la ref dans la biblio  \textcite{portilla2000parametric}.
-    \end{itemize}
+    \vfill
+    \centering
+    \textbf{How to compute the barycenter and the projection???}
+    \vfill
 \end{frame}
 
+\begin{frame}{Method: the algorithm}
+    \structure{Sliced barycenter:} minimize $\widetilde E(X)=\sum_j \rho_j\,\widetilde W(X,Y^j)^2$, starting from one of the $Y^j$. Repeat:
+    \begin{enumerate}
+        \item Pick a random orthonormal basis of directions $\theta$.
+        \item For each $\theta$ and each $j$: sort $X_\theta$ and $Y^j_\theta$, pair them in order.
+        \item Move each point along $\theta$ to the weighted average of its partners:
+        \[ \langle X_i,\theta\rangle \leftarrow \sum_j \rho_j\, \langle Y^j_{\sigma^j_\theta(i)},\theta\rangle \]
+        {\footnotesize Newton step $X \leftarrow X - \eta H^{+}\nabla \widetilde E$ with $\eta=1$. Orthonormal basis $\Rightarrow$ $H=I$, so it reduces to this average.}
+    \end{enumerate}
+    \vfill
+    \structure{Sliced projection:} the same loop with one target $Y$, started from $X$.
+\end{frame}
 
-\section{Critical points}
-\begin{frame}{Critical points}
+\section{Limitations}
+\begin{frame}[c]
+    \centering
+    \textbf{\Large Limitations}
+\end{frame}
+
+\begin{frame}{Limitations}
     \begin{enumerate}
         \item \structure{Different textures with same histograms:} Checkboards' histogram matches the synthesized one, but can clearly see the difference 
         \item \structure{The order of the points matters:} a distribution has no order, so texture mixing is not ideal in this case.
@@ -258,8 +252,12 @@ Several methods and several types of methods existed before this paper, for exam
     \vfill
 \end{frame}
 
+\section{Implementation and extension}
+\begin{frame}[c]
+    \centering
+    \textbf{\Large Implementation and Extension}
+\end{frame}
 
-\section{Our extensions}
 \begin{frame}{Extension 1: which direction to take}
     \begin{itemize}
         \item \structure{What was tried:} Random directions instead of orthonormal basis.
