@@ -135,11 +135,12 @@ Several methods and several types of methods existed before this paper, for exam
     axis y line=none, axis x line=bottom, xtick=\empty,
     xlabel={coefficient value (one band)}]
     \addplot [blue, thick, fill=blue!20, domain=-3:3] {exp(-(x^2)/1.28)/0.8};
+    
     \addplot [orange, thick, fill=orange!30, domain=1.5:8.5] {exp(-((x-5)^2)/2)};
     \addplot [red, thick, fill=red!20, domain=6:14] {exp(-((x-10)^2)/2.88)/1.2};
-    \node[above] at (axis cs:0,1.35) {\includegraphics[height=1.2cm]{figures/texture1.png} \raisebox{5mm}{$\ast$} \includegraphics[height=1.2cm]{figures/steerable_filters_heeger_bergen_1995.png}};
+    \node[above] at (axis cs:0,1.35) {\includegraphics[height=1.2cm]{figures/cat.png} \raisebox{5mm}{$\ast$} \includegraphics[height=1.2cm]{figures/steerable_filters_heeger_bergen_1995.png}};
     \node[above] at (axis cs:5,1.1) {\textbf{Barycenter}};
-    \node[above] at (axis cs:10,1.35) {\includegraphics[height=1.2cm]{figures/texture2.png} \raisebox{5mm}{$\ast$} \includegraphics[height=1.2cm]{figures/steerable_filters_heeger_bergen_1995.png}};
+    \node[above] at (axis cs:10,1.35) {\includegraphics[height=1.2cm]{figures/style_10_machine.png} \raisebox{5mm}{$\ast$} \includegraphics[height=1.2cm]{figures/steerable_filters_heeger_bergen_1995.png}};
     \end{axis}
     \end{tikzpicture}
 
@@ -188,11 +189,27 @@ Several methods and several types of methods existed before this paper, for exam
     \node[blue] at (3.3,2.9) {\scriptsize $\mathrm{Proj}_{[Y]}(X)$};
 
     \end{tikzpicture}
-    \caption{The $6$ reorderings of a $3$-pixel image $Y$.so they lie in one plane. The projection seems non-orthogonal because we visualize it in a Euclidean space, but the projector is orthogonal in the Wasserstein distance.}
+    \caption{The $6$ reorderings of a $3$-pixel image $Y$. The projection seems non-orthogonal because we visualize it in a Euclidean space, but the projector is orthogonal in the Wasserstein distance.}
     \end{figure}
 \end{frame}
 
-\begin{frame}{Method: projection}
+
+\begin{frame}{Method}
+    \textbf{But we have a lot of problems...}
+    \begin{enumerate}
+        \item \structure{Exact barycenter:} a multi-marginal linear program with $N^{|J|}$ unknowns. \textbf{Impossible.}
+        \item How do we define the projection?
+        \item How do we compute the projection and the Wasserstein distance, which are costly?
+    \end{enumerate}
+
+    \vfill
+    \structure{Idea:} project the clouds on directions $\theta$ on the unit hyper-sphere and do OT in 1D, which costs $O(N\log N)$.
+    \[ \widetilde W(X,Y)^2=\int_{\|\theta\|=1} W(X_\theta,Y_\theta)^2\,d\theta \]
+    \structure{Sliced barycenter:}
+    \[ \min_X \sum_j \rho_j\,\widetilde W(X,Y^j)^2 \]
+\end{frame}
+
+\begin{frame}{Method}
     \structure{Projection:} $[Y]$ = all reorderings of $Y$ (same distribution).
     \[ \mathrm{Proj}_{[Y]}(X)_i = Y_{\sigma^\star(i)}, \qquad \sigma^\star = \text{optimal permutation of } W_2 \]
     \begin{center}
@@ -252,7 +269,7 @@ Several methods and several types of methods existed before this paper, for exam
     \vfill
 \end{frame}
 
-\section{Implementation and extension}
+\section{Implementation and Extension}
 \begin{frame}[c]
     \centering
     \textbf{\Large Implementation and Extension}
@@ -290,25 +307,18 @@ Several methods and several types of methods existed before this paper, for exam
 
 \section{Conclusion}
 \begin{frame}{What we learnt ?}
-    \begin{columns}[T]
-        \begin{column}{0.5\textwidth}
-            \structure{Oualid}
-            \begin{itemize}
-                \item {[1 point]}
-                \item {[2 point]}
-            \end{itemize}
-        \end{column}
-        \begin{column}{0.5\textwidth}
-            \structure{Volodya}
-            \begin{itemize}
-                \item {[1 point]}
-                \item {[2 point]}
-            \end{itemize}
-        \end{column}
-    \end{columns}
+\begin{itemize}
+    \item We have discovered the optimal transport and it's applications.
+    \item We built intuitions that sometimes a problem can be extremely simplified by changing the geometry we work on.
+    \item We have built a better understanding of how image algorithms evolved, and to have a sight of the pre-deep-CNN's era.
+    \item Working in high dimensions can expose us to curse of dimensionality, and sampling and the study of convergence of algorithms becomes trickier.
+    \item Working with distributions is good but not perfect, because it forgets positions, and this might be extremely harmful in geometric textures like checkerboard.
+\end{itemize}
 \end{frame}
 
-
-\section{annexe}
-\begin{frame}{annexe}
+\begin{frame}[c]
+    \centering
+    \textbf{\Large 7h4nk y0u!}\\
+    4ny qu3s7i0ns?
 \end{frame}
+
